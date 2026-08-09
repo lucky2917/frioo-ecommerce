@@ -18,6 +18,8 @@ import {
 import SEO from '../components/SEO';
 import CartNutrition from '../components/cart/CartNutrition';
 import CartCredits from '../components/cart/CartCredits';
+import CartSuggestions from '../components/cart/CartSuggestions';
+import { useProducts } from '../hooks/useProducts';
 import { useCartNutrition } from '../hooks/useCartNutrition';
 import { toOrderNutritionSnapshot } from '../utils/nutritionMath';
 import { fetchCreditPreview } from '../hooks/useMyCredits';
@@ -92,6 +94,7 @@ export default function Cart() {
   const couponActionRef = useRef(null);
 
   const { settings: storeSettings, closedNotice, accepting = true, deliveryFeeFor, isCategoryUnavailable } = useStoreSettings();
+  const { products } = useProducts();
 
   const deliveryFee = deliveryFeeFor ? deliveryFeeFor(goodsTotal, orderType) : 0;
   const finalTotal = goodsTotal + deliveryFee;
@@ -525,6 +528,13 @@ export default function Cart() {
               <CartNutrition {...nutritionSummary} />
 
               <Link to="/shop" className="cart-continue" ref={continueRef}>&larr; Continue shopping</Link>
+
+              <CartSuggestions
+                products={products}
+                cartItems={cartItems}
+                onAdd={addToCart}
+                isCategoryUnavailable={isCategoryUnavailable}
+              />
             </section>
 
             <aside className="cart-checkout">
@@ -742,7 +752,7 @@ const cartBaseStyles = `
   .cart-empty-btn:hover { background: var(--fr-brand-press); }
   .cart-empty-btn:focus-visible { outline: 2px solid var(--fr-brand); outline-offset: 2px; }
 
-  .cart-split { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--fr-s8); align-items: start; }
+  .cart-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--fr-s6); align-items: start; }
 
   .cart-review { display: flex; flex-direction: column; }
   .cart-changed { padding: var(--fr-s4) var(--fr-s5); margin-bottom: var(--fr-s4); background: #FDF3F2; border: 1px solid #E8B4AE; border-left: 3px solid #B23A2E; border-radius: var(--fr-r-card); }
@@ -795,7 +805,7 @@ const cartBaseStyles = `
   .cart-continue:hover { color: var(--fr-brand-press); }
   .cart-continue:focus-visible { outline: 2px solid var(--fr-brand); outline-offset: 2px; border-radius: var(--fr-r-control); }
 
-  .cart-checkout { position: sticky; top: calc(var(--navbar-height-desktop) + var(--fr-s5)); }
+  .cart-checkout { position: static; max-width: 560px; width: 100%; }
   .cart-alerts { display: flex; flex-direction: column; gap: var(--fr-s2); margin: var(--fr-s4) 0 var(--fr-s3); }
   .cart-alert { display: flex; flex-direction: column; gap: 2px; padding: var(--fr-s3) var(--fr-s4); background: var(--fr-warm-tint); border-left: 3px solid var(--fr-danger); border-radius: var(--fr-r-control); }
   .cart-alert strong { font-family: var(--fr-font-sans); font-size: var(--fr-fs-caption); font-weight: var(--fr-fw-bold); line-height: var(--fr-lh-snug); color: var(--fr-danger); }
@@ -896,8 +906,7 @@ const cartBaseStyles = `
 
   @media (max-width: 900px) {
     .cart-container { padding: var(--fr-s5) var(--fr-s4) calc(var(--fr-s9) + 80px); }
-    .cart-split { grid-template-columns: minmax(0, 1fr); gap: var(--fr-s6); }
-    .cart-checkout { position: static; }
+    .cart-checkout { max-width: none; }
     .cart-place.fr-only-desktop { display: none; }
     .cart-mobilebar { display: flex; }
   }
