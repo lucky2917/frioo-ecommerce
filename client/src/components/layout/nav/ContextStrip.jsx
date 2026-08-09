@@ -1,9 +1,9 @@
 import React from 'react';
 import { MAX_DELIVERY_RANGE_KM } from '../../../config/constants';
 
-export default function ContextStrip({ activeOrder, onTrack }) {
+export default function ContextStrip({ activeOrder, onTrack, compact = false }) {
   return (
-    <div className="fr-context-strip">
+    <div className={`fr-context-strip${compact ? ' fr-context-strip--compact' : ''}`}>
       {activeOrder ? (
         <div
           className="fr-tracker"
@@ -29,6 +29,10 @@ export default function ContextStrip({ activeOrder, onTrack }) {
       )}
       <style>{`
         .fr-context-strip { min-height: 28px; display: flex; align-items: center; justify-content: center; padding: var(--fr-s1) max(var(--fr-s4), env(safe-area-inset-right)) var(--fr-s1) max(var(--fr-s4), env(safe-area-inset-left)); text-align: center; background: var(--fr-surface-2); border-bottom: 1px solid var(--fr-line); font-family: var(--fr-font-sans); font-size: var(--fr-fs-caption); font-weight: var(--fr-fw-regular); line-height: var(--fr-lh-normal); }
+        .fr-context-strip--compact { min-height: 0; padding: 0; background: none; border: none; justify-content: center; min-width: 0; max-width: 100%; font-size: var(--fr-fs-label); line-height: 1.2; }
+        .fr-context-strip--compact .fr-service { min-width: 0; }
+        .fr-context-strip--compact .fr-service-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+        .fr-context-strip--compact .fr-tracker { padding: 0; }
         .fr-service { display: flex; align-items: center; gap: var(--fr-s2); color: var(--fr-text-2); min-width: 0; max-width: 100%; }
         .fr-service-text { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .fr-service-lead-sm { display: none; }

@@ -28,6 +28,7 @@ export default function UserMenu({ user, open, onToggle, onSignOut, onSignIn }) 
         {avatar
           ? <img loading="lazy" decoding="async" src={avatar} alt="" className="fr-avatar" />
           : <span className="fr-avatar fr-avatar-fallback">{user.email?.charAt(0).toUpperCase()}</span>}
+        <svg className="fr-avatar-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
       </button>
       {open && (
         <div className="fr-dropdown" role="menu">
@@ -39,7 +40,9 @@ export default function UserMenu({ user, open, onToggle, onSignOut, onSignIn }) 
       )}
       <style>{`
         .fr-usermenu { position: relative; }
-        .fr-avatar-btn { width: 44px; height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: none; border: none; border-radius: var(--fr-r-pill); cursor: pointer; }
+        .fr-avatar-btn { height: 44px; padding: 0 var(--fr-s2) 0 0; display: inline-flex; align-items: center; justify-content: center; gap: 3px; background: none; border: none; border-radius: var(--fr-r-pill); cursor: pointer; color: var(--fr-text-2); }
+        .fr-avatar-caret { flex-shrink: 0; transition: transform var(--fr-dur-quick) var(--fr-ease-standard); }
+        .fr-avatar-btn[aria-expanded='true'] .fr-avatar-caret { transform: rotate(180deg); }
         .fr-avatar-btn:focus-visible { outline: 2px solid var(--fr-brand); outline-offset: 2px; }
         .fr-avatar { width: 40px; height: 40px; border-radius: var(--fr-r-pill); object-fit: cover; display: flex; align-items: center; justify-content: center; }
         .fr-avatar-fallback { background: var(--fr-brand-tint); color: var(--fr-brand); font-family: var(--fr-font-sans); font-size: var(--fr-fs-body); font-weight: var(--fr-fw-bold); line-height: var(--fr-lh-snug); }

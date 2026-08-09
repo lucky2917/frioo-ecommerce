@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useSyncExternalStore } from 'react';
 import { useDialog } from '../../hooks/useDialog';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/auth-context';
@@ -13,14 +13,28 @@ import {
   formatOrderAmount,
 } from '../../utils/orderStatus';
 import ContextStrip from './nav/ContextStrip';
-import CategoryNavigation from './nav/CategoryNavigation';
+import StaggeredMenu from './StaggeredMenu';
 import SearchBar from './nav/SearchBar';
 import UserMenu from './nav/UserMenu';
 import CartButton from './nav/CartButton';
 import CreditsButton from './nav/CreditsButton';
-import MobileDrawer from './nav/MobileDrawer';
+import { heroStore } from '../../lib/heroStore';
+
+const MENU_ITEMS = [
+  { label: 'Juices', link: '/shop?category=juices', ariaLabel: 'Shop pure juices' },
+  { label: 'Fruits', link: '/shop?category=fruits', ariaLabel: 'Shop fresh fruits' },
+  { label: 'Shakes', link: '/shop?category=shakes', ariaLabel: 'Shop fruit shakes' },
+  { label: 'Salads', link: '/shop?category=salads', ariaLabel: 'Shop fresh salads' },
+  { label: 'Daily deals', link: '/shop?category=deals', ariaLabel: "Shop today's deals" }
+];
+
+const SOCIAL_ITEMS = [
+  { label: 'Instagram', link: 'https://www.instagram.com/frioo.in' },
+  { label: 'Facebook', link: 'https://www.facebook.com/frioo.in' }
+];
 
 export default function Navbar() {
+  const heroRevealed = useSyncExternalStore(heroStore.subscribe, heroStore.get, heroStore.get);
   const { user, signInWithGoogle, signOut } = useAuth();
   const { cartCount } = useCart();
   const [showDropdown, setShowDropdown] = useState(false);
@@ -30,9 +44,6 @@ export default function Navbar() {
   const [showSearchResults, setShowSearchResults] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
 
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [showMobileSearch, setShowMobileSearch] = useState(true);
-  const [lastScrollY, setLastScrollY] = useState(0);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -122,26 +133,8 @@ export default function Navbar() {
   const [lastLocation, setLastLocation] = useState(location);
   if (location !== lastLocation) {
     setLastLocation(location);
-    setIsMobileMenuOpen(false);
     setShowDropdown(false);
   }
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-
-      if (currentScrollY > lastScrollY && currentScrollY > 100) {
-        setShowMobileSearch(false);
-      } else {
-        setShowMobileSearch(true);
-      }
-
-      setLastScrollY(currentScrollY);
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [lastScrollY]);
 
   const checkOrderValidity = (order) => {
     if (order.status !== 'delivered') {
@@ -189,7 +182,6 @@ export default function Navbar() {
     if (!term) return;
     navigate(`/shop?search=${encodeURIComponent(term)}`);
     setShowSearchResults(false);
-    setIsMobileMenuOpen(false);
   };
 
   const handleResultClick = (id) => {
@@ -210,32 +202,20 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="fr-header">
-        <ContextStrip activeOrder={activeOrder} onTrack={() => setShowTrackerModal(true)} />
-
-        <div className="fr-bar-inner">
-          <button
-            className="fr-hamburger"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            aria-label="Toggle menu"
-            aria-expanded={isMobileMenuOpen}
-          >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
-              <line x1="3" y1="6" x2="21" y2="6" />
-              <line x1="3" y1="12" x2="21" y2="12" />
-              <line x1="3" y1="18" x2="21" y2="18" />
-            </svg>
-          </button>
-
-          <Link to="/" className="fr-logo-link" aria-label="Frioo home">
-            <h1 className="fr-logo">Frioo<span>.</span></h1>
-          </Link>
-
-          <div className="fr-bar-center">
-            <CategoryNavigation />
-          </div>
-
-          <div className="fr-bar-right">
+      <StaggeredMenu
+        position="left"
+        items={MENU_ITEMS}
+        socialItems={SOCIAL_ITEMS}
+        displaySocials
+        displayItemNumbering
+        colors={['#C0727A', '#15150F']}
+        accentColor="#B08420"
+        logo="Frioo"
+        logoAlt="Frioo home"
+        hidden={!heroRevealed}
+        tagline={<ContextStrip activeOrder={activeOrder} onTrack={() => setShowTrackerModal(true)} compact />}
+        actions={
+          <>
             <div className="fr-desktop fr-search-slot">
               <SearchBar
                 value={searchQuery}
@@ -250,6 +230,9 @@ export default function Navbar() {
               />
             </div>
 
+            <CreditsButton signedIn={Boolean(user)} />
+            <CartButton count={cartCount} />
+
             <div className="fr-account" ref={accountRef}>
               <UserMenu
                 user={user}
@@ -259,30 +242,22 @@ export default function Navbar() {
                 onSignIn={signInWithGoogle}
               />
             </div>
-
-            <CreditsButton signedIn={Boolean(user)} />
-            <CartButton count={cartCount} />
-          </div>
-        </div>
-
-        <form
-          className={`fr-mobile-search ${showMobileSearch ? '' : 'fr-mobile-search-hidden'}`}
-          onSubmit={handleSearch}
-          role="search"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
-          <input
-            type="text"
-            className="fr-mobile-search-input"
-            placeholder="Search for mango, guava&hellip;"
-            aria-label="Search products"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-        </form>
-      </header>
-
-      <MobileDrawer open={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
+          </>
+        }
+        panelSlot={
+          <form className="fr-nav-search" onSubmit={handleSearch} role="search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+            <input
+              type="text"
+              className="fr-nav-search-input"
+              placeholder="Search for mango, guava&hellip;"
+              aria-label="Search products"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </form>
+        }
+      />
 
       {showTrackerModal && activeOrder && (
         <div className="fr-modal-scrim fr-dialog-scrim" onClick={() => setShowTrackerModal(false)}>
