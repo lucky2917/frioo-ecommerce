@@ -1,29 +1,48 @@
 import { useStoreSettings } from '../../context/store-settings-context';
 
-export default function StoreNotice() {
-  const { closedNotice } = useStoreSettings();
+const formatHour = (hour) => {
+  const suffix = hour >= 12 ? 'pm' : 'am';
+  const display = hour % 12 === 0 ? 12 : hour % 12;
+  return `${display} ${suffix}`;
+};
 
-  if (!closedNotice) return null;
+export default function StoreNotice() {
+  const { closedNotice, settings } = useStoreSettings();
+
+  const opensAt = formatHour(settings?.opensAtHour ?? 8);
+  const closesAt = formatHour(settings?.closesAtHour ?? 22);
 
   return (
-    <div className="fr-store-notice" role="status">
-      <div className="fr-store-notice-inner">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <div className={`fr-notice${closedNotice ? ' fr-notice--closed' : ''}`} role="status">
+      <div className="fr-notice-inner">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="9" /><polyline points="12 7 12 12 15 14" />
         </svg>
-        <span className="fr-store-notice-text">
-          <strong>{closedNotice.title}</strong>
-          <span>{closedNotice.detail}</span>
-        </span>
+        {closedNotice ? (
+          <span className="fr-notice-text">
+            <strong>{closedNotice.title}</strong>
+            <span>{closedNotice.detail}</span>
+          </span>
+        ) : (
+          <span className="fr-notice-text">
+            <strong>Open {opensAt} to {closesAt}</strong>
+            <span>Seven days a week</span>
+          </span>
+        )}
       </div>
 
       <style>{`
-        .fr-store-notice { background: var(--fr-danger); color: #FFFFFF; }
-        .fr-store-notice-inner { max-width: var(--fr-container); margin: 0 auto; display: flex; align-items: center; justify-content: center; gap: var(--fr-s3); padding: var(--fr-s3) var(--fr-s4); text-align: left; }
-        .fr-store-notice svg { flex-shrink: 0; }
-        .fr-store-notice-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--fr-s2); font-family: var(--fr-font-sans); font-size: var(--fr-fs-caption); font-weight: var(--fr-fw-regular); line-height: var(--fr-lh-normal); }
-        .fr-store-notice-text strong { font-weight: var(--fr-fw-bold); }
-        .fr-store-notice-text span { opacity: 0.9; }
+        .fr-notice { position: fixed; top: 0; left: 0; right: 0; z-index: calc(var(--fr-z-nav) + 1); height: var(--announcement-bar-height); display: flex; align-items: center; justify-content: center; background: var(--fr-success); color: #FFFFFF; transition: background var(--fr-dur-quick) var(--fr-ease-standard); padding-inline: max(var(--fr-s4), env(safe-area-inset-left)) max(var(--fr-s4), env(safe-area-inset-right)); }
+        .fr-notice--closed { background: var(--fr-danger); }
+        .fr-notice-inner { display: flex; align-items: center; gap: var(--fr-s2); min-width: 0; }
+        .fr-notice svg { flex-shrink: 0; opacity: 0.85; }
+        .fr-notice-text { display: flex; align-items: baseline; gap: var(--fr-s2); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--fr-font-sans); font-size: var(--fr-fs-label); font-weight: var(--fr-fw-regular); line-height: 1; letter-spacing: 0.02em; }
+        .fr-notice-text strong { font-weight: var(--fr-fw-bold); }
+        .fr-notice-text span { opacity: 0.92; }
+
+        @media (max-width: 480px) {
+          .fr-notice-text span { display: none; }
+        }
       `}</style>
     </div>
   );
