@@ -1,3 +1,5 @@
+import { readMacro } from './productFacts';
+
 const NEW_ARRIVAL_WINDOW_DAYS = 14;
 
 export const isNewArrival = (product) => {
@@ -21,5 +23,5 @@ export const getProductSignal = (product) => {
 export const hasNutritionFacts = (product) => {
   const nutrition = product?.nutrition;
   if (!nutrition) return false;
-  return ['calories', 'protein', 'carbs', 'fat'].some((key) => Number(nutrition[key]) > 0);
+  return ['calories', 'protein', 'carbs', 'fat'].some((key) => readMacro(nutrition[key]) > 0);
 };
