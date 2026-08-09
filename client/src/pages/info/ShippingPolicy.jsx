@@ -52,7 +52,7 @@ export default function ShippingPolicy() {
       <style jsx>{`
         .legal-page {
           min-height: 100vh;
-          padding: var(--fr-s10) var(--fr-s5) var(--fr-s9);
+          padding: calc(var(--navbar-height-desktop) + var(--fr-s6)) var(--fr-s5) var(--fr-s9);
           background: var(--fr-canvas);
         }
         .legal-container {
@@ -104,7 +104,7 @@ export default function ShippingPolicy() {
           padding-left: var(--fr-s5);
         }
         @media (max-width: 768px) {
-          .legal-page { padding: var(--fr-s9) var(--fr-s4) var(--fr-s7); }
+          .legal-page { padding: calc(var(--navbar-height-mobile) + var(--fr-s5)) var(--fr-s4) var(--fr-s7); }
           .legal-container { padding: var(--fr-s5); }
         }
       `}</style>

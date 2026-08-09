@@ -219,7 +219,7 @@ export default function Onboarding() {
 
         .onboarding-container {
           max-width: 520px;
-          margin: 100px auto 80px;
+          margin: 0 auto 80px;
           padding: 50px 40px;
           background: white;
           border-radius: var(--fr-r-surface);
@@ -339,7 +339,7 @@ export default function Onboarding() {
 
         @media (max-width: 600px) {
           .onboarding-container {
-            margin: 80px 16px 60px;
+            margin: 0 16px 60px;
             padding: 30px 20px;
           }
         }

@@ -165,7 +165,7 @@ export default function HelpFAQs() {
             <style jsx>{`
         .faq-page {
           min-height: 100vh;
-          padding: 120px 20px 60px;
+          padding: calc(var(--navbar-height-desktop) + var(--fr-s6)) 20px 60px;
           background: linear-gradient(to bottom, var(--fr-surface-2) 0%, #ffffff 100%);
         }
 
@@ -340,7 +340,7 @@ export default function HelpFAQs() {
 
         @media (max-width: 768px) {
           .faq-page {
-            padding: 100px 16px 40px;
+            padding: calc(var(--navbar-height-mobile) + var(--fr-s5)) 16px 40px;
           }
 
           .faq-content {

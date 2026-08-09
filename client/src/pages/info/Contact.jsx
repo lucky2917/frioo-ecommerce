@@ -112,7 +112,7 @@ export default function Contact() {
       <style jsx>{`
         .contact-page {
           min-height: 100vh;
-          padding: 120px 20px 60px;
+          padding: calc(var(--navbar-height-desktop) + var(--fr-s6)) 20px 60px;
           background: linear-gradient(to bottom, var(--fr-surface-2) 0%, #ffffff 100%);
         }
 
@@ -310,7 +310,7 @@ export default function Contact() {
 
         @media (max-width: 768px) {
           .contact-page {
-            padding: 100px 16px 40px;
+            padding: calc(var(--navbar-height-mobile) + var(--fr-s5)) 16px 40px;
           }
 
           .contact-info,

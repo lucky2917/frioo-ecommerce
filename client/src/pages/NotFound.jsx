@@ -36,8 +36,11 @@ export default function NotFound() {
           display: flex;
           align-items: center;
           justify-content: center;
-          padding: 80px 20px;
+          padding: calc(var(--navbar-height-mobile) + var(--fr-s6)) 20px 80px;
           text-align: center;
+        }
+        @media (min-width: 901px) {
+          .nf-container { padding-top: calc(var(--navbar-height-desktop) + var(--fr-s7)); }
         }
         .nf-content {
           max-width: 500px;

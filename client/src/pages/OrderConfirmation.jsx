@@ -111,7 +111,7 @@ export default function OrderConfirmation() {
       </div>
 
       <style>{`
-        .oc-page { background: var(--fr-canvas); min-height: 70vh; padding: var(--fr-s9) var(--fr-s5) var(--fr-s10); }
+        .oc-page { background: var(--fr-canvas); min-height: 70vh; padding: calc(var(--navbar-height-desktop) + var(--fr-s6)) var(--fr-s5) var(--fr-s10); }
         .oc-container { max-width: 620px; margin: 0 auto; background: var(--fr-surface); border: 1px solid var(--fr-line); border-radius: var(--fr-r-surface); box-shadow: var(--fr-elev-1); padding: var(--fr-s8) var(--fr-s7); }
         .oc-head { text-align: center; margin-bottom: var(--fr-s7); }
         .oc-mark { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: var(--fr-r-pill); background: var(--fr-brand-tint); color: var(--fr-success); margin-bottom: var(--fr-s4); }
@@ -145,7 +145,7 @@ export default function OrderConfirmation() {
         .oc-secondary:hover { border-color: var(--fr-brand); color: var(--fr-brand); }
 
         @media (max-width: 600px) {
-          .oc-page { padding: var(--fr-s7) var(--fr-s4) var(--fr-s9); }
+          .oc-page { padding: calc(var(--navbar-height-mobile) + var(--fr-s5)) var(--fr-s4) var(--fr-s9); }
           .oc-container { padding: var(--fr-s6) var(--fr-s5); }
           .oc-facts { grid-template-columns: 1fr; }
         }

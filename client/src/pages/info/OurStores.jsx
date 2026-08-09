@@ -142,7 +142,7 @@ export default function OurStores() {
         .stores-page {
           min-height: 100vh;
           background: linear-gradient(180deg, var(--fr-surface-2) 0%, #ffffff 50%, #f8f9fa 100%);
-          padding: 100px 20px 80px;
+          padding: calc(var(--navbar-height-desktop) + var(--fr-s6)) 20px 80px;
         }
 
         .stores-container {
@@ -488,7 +488,7 @@ export default function OurStores() {
 
         @media (max-width: 768px) {
           .stores-page {
-            padding: 90px 16px 60px;
+            padding: calc(var(--navbar-height-mobile) + var(--fr-s5)) 16px 60px;
           }
 
           .stores-hero {
