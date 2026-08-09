@@ -1,0 +1,107 @@
+.tl-root {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.tl-ribbon {
+  background: var(--tl-ribbon, #0a7a1e);
+}
+
+.tl-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: tl-scroll var(--tl-duration, 24s) linear infinite;
+  animation-direction: var(--tl-direction, normal);
+}
+
+.tl-root[data-paused='true'] .tl-track,
+.tl-root:hover[data-pause-on-hover='true'] .tl-track {
+  animation-play-state: paused;
+}
+
+@keyframes tl-scroll {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+.tl-run {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-family: var(--fr-font-display, serif);
+  font-size: var(--tl-size, 46px);
+  font-weight: var(--tl-weight, 800);
+  letter-spacing: var(--tl-tracking, 2px);
+  line-height: 1;
+  color: var(--tl-color, #ffffff);
+}
+
+.tl-item {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 0 var(--tl-gap, 1.2em);
+}
+
+.tl-sep {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  margin-left: 1.2em;
+  color: var(--tl-accent, currentColor);
+  font-size: 0.7em;
+}
+
+.tl-diamond {
+  display: block;
+  width: 0.36em;
+  height: 0.36em;
+  background: var(--tl-accent, currentColor);
+  transform: rotate(45deg);
+}
+
+.tl-icon {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 0.55em;
+  opacity: 0.85;
+}
+
+.tl-icon svg {
+  display: block;
+  width: 1.1em;
+  height: 1.1em;
+}
+
+.tl-label {
+  display: inline-block;
+}
+
+.tl-curve {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.tl-curve text {
+  font-family: var(--fr-font-display, serif);
+  font-weight: var(--tl-weight, 800);
+  letter-spacing: var(--tl-tracking, 2px);
+  fill: var(--tl-color, #ffffff);
+}
+
+@media (max-width: 900px) {
+  .tl-run {
+    font-size: var(--tl-size-sm, 28px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-track {
+    animation: none;
+  }
+}
