@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import OptimizedImage from '../OptimizedImage';
 import { prefetchHandlers } from '../../hooks/usePrefetchRoute';
 import { loadProductDetails } from '../../lib/routeLoaders';
-import { getStockState } from '../../utils/productFacts';
+import { getStockState, getProductCaption } from '../../utils/productFacts';
 import { getProductSignal } from '../../utils/productSignals';
 import { useStoreSettings } from '../../context/store-settings-context';
 
@@ -94,7 +94,7 @@ export default function ProductCard({ product, onAdd }) {
             {hasDiscount && <span className="fr-pc-original">&#8377;{originalPrice}</span>}
           </div>
           <Link to={`/product/${product.id}`} className="fr-pc-name">{product.title}</Link>
-          {product.description && <p className="fr-pc-desc">{product.description}</p>}
+          <p className="fr-pc-desc">{getProductCaption(product)}</p>
           <div className="fr-pc-meta">
             {stockState && !stockState.available && (
               <span className="fr-pc-stock fr-pc-stock--out">
@@ -173,16 +173,16 @@ export default function ProductCard({ product, onAdd }) {
         .fr-pc-badge--new { background: var(--fr-brand); }
         .fr-pc-badge--pick { background: var(--fr-info); }
         .fr-pc-body { display: flex; flex-direction: column; gap: var(--fr-s2); padding: var(--fr-s4) 0 0; flex: 1; }
-        .fr-pc-name { font-family: var(--fr-font-display); font-size: var(--fr-fs-title); font-weight: var(--fr-fw-bold); letter-spacing: var(--fr-track-headline); color: var(--fr-text); text-decoration: none; line-height: var(--fr-lh-snug); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .fr-pc-name { font-family: var(--fr-font-hero); font-style: italic; font-size: 1.3125rem; font-weight: 400; letter-spacing: -0.004em; color: var(--fr-text); text-decoration: none; line-height: 1.24; text-wrap: pretty; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
         .fr-pc-name:hover { color: var(--fr-brand); }
         .fr-pc-name:focus-visible { outline: 2px solid var(--fr-brand); outline-offset: 2px; border-radius: var(--fr-r-control); }
         .fr-pc-desc { font-family: var(--fr-font-sans); font-size: var(--fr-fs-caption); font-weight: var(--fr-fw-regular); line-height: var(--fr-lh-normal); color: var(--fr-text-3); margin: 0; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
         .fr-pc-meta { display: flex; align-items: center; gap: var(--fr-s3); flex-wrap: wrap; min-height: 0; }
         .fr-pc-price-row { display: flex; align-items: baseline; gap: var(--fr-s2); }
-        .fr-pc-price { font-family: var(--fr-font-display); font-size: var(--fr-fs-title); font-weight: var(--fr-fw-bold); line-height: var(--fr-lh-snug); color: var(--fr-brand); font-variant-numeric: tabular-nums; }
+        .fr-pc-price { font-family: var(--fr-font-numeric); font-size: 1.375rem; font-weight: 700; line-height: 1.16; letter-spacing: -0.028em; color: var(--fr-text); font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1, 'lnum' 1; }
         .fr-pc-price-sale { color: var(--fr-warm); }
-        .fr-pc-unit { font-family: var(--fr-font-sans); font-size: var(--fr-fs-caption); font-weight: var(--fr-fw-regular); color: var(--fr-text-2); }
-        .fr-pc-original { font-family: var(--fr-font-sans); font-size: var(--fr-fs-caption); font-weight: var(--fr-fw-regular); color: var(--fr-text-3); text-decoration: line-through; font-variant-numeric: tabular-nums; }
+        .fr-pc-unit { font-family: var(--fr-font-sans); font-size: var(--fr-fs-caption); font-weight: var(--fr-fw-regular); letter-spacing: 0.002em; color: var(--fr-text-3); }
+        .fr-pc-original { font-family: var(--fr-font-numeric); font-size: var(--fr-fs-caption); font-weight: 500; color: var(--fr-text-3); text-decoration: line-through; text-decoration-thickness: 1px; font-variant-numeric: tabular-nums; }
         .fr-pc-stock { display: inline-flex; align-items: center; gap: 4px; font-family: var(--fr-font-sans); font-size: var(--fr-fs-label); font-weight: var(--fr-fw-medium); line-height: var(--fr-lh-snug); }
         .fr-pc-stock--in { color: var(--fr-success); }
         .fr-pc-stock--out { color: var(--fr-text-3); }
@@ -197,7 +197,7 @@ export default function ProductCard({ product, onAdd }) {
         .fr-pc-scrim { position: fixed; inset: 0; z-index: var(--fr-z-modal); background: var(--fr-scrim); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: var(--fr-s5); }
         .fr-pc-sheet { width: 100%; min-width: 0; max-width: 440px; background: var(--fr-surface); border-radius: var(--fr-r-surface); box-shadow: var(--fr-elev-3); overflow: hidden; }
         .fr-pc-sheet-head { display: flex; align-items: center; justify-content: space-between; padding: var(--fr-s4) var(--fr-s5); border-bottom: 1px solid var(--fr-line); }
-        .fr-pc-sheet-title { font-family: var(--fr-font-display); font-size: var(--fr-fs-title); font-weight: var(--fr-fw-bold); letter-spacing: var(--fr-track-headline); line-height: var(--fr-lh-snug); color: var(--fr-text); margin: 0; }
+        .fr-pc-sheet-title { font-family: var(--fr-font-hero); font-style: italic; font-size: 1.625rem; font-weight: 400; letter-spacing: -0.006em; line-height: 1.2; color: var(--fr-text); margin: 0; }
         .fr-pc-sheet-close { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; background: none; border: none; color: var(--fr-text-2); cursor: pointer; border-radius: var(--fr-r-control); }
         .fr-pc-sheet-close:hover { background: var(--fr-surface-2); }
         .fr-pc-sheet-close:focus-visible { outline: 2px solid var(--fr-brand); outline-offset: 2px; }

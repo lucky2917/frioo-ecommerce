@@ -284,7 +284,7 @@ export default function Shop() {
       )}
 
       <style>{`
-        .shop-page { background: var(--fr-canvas); min-height: 100vh; padding-top: var(--navbar-height-mobile); }
+        .shop-page { min-height: 100vh; padding-top: var(--navbar-height-mobile); background-color: var(--fr-pear-soft); background-image: radial-gradient(120% 80% at 12% 0%, #FFFFFF 0%, rgba(255, 255, 255, 0) 58%), linear-gradient(168deg, var(--fr-pear-soft) 0%, var(--fr-pear) 46%, var(--fr-pear-deep) 100%); background-attachment: fixed; }
         @media (min-width: 901px) { .shop-page { padding-top: var(--navbar-height-desktop); } }
         .shop-main { max-width: var(--fr-container); margin: 0 auto; padding: var(--fr-s7) var(--fr-s7) var(--fr-s9); }
         .shop-head { margin-bottom: var(--fr-s6); }
