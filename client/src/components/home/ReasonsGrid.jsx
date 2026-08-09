@@ -62,7 +62,7 @@ export default function ReasonsGrid() {
       </div>
 
       <style>{`
-        .fr-reasons { background: var(--fr-surface-2); }
+        .fr-reasons { background: rgba(243, 249, 231, 0.5); }
         .fr-reasons-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--fr-s5); }
         .fr-reason { display: flex; flex-direction: column; background: var(--fr-surface); border-radius: var(--fr-r-surface); overflow: hidden; box-shadow: var(--fr-elev-1); transition: box-shadow var(--fr-dur-base) var(--fr-ease-standard), transform var(--fr-dur-base) var(--fr-ease-standard); }
         .fr-reason:hover { box-shadow: var(--fr-elev-2); transform: translateY(-3px); }

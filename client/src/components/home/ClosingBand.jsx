@@ -14,10 +14,10 @@ export default function ClosingBand() {
       <div className="fr-wrap">
         <div className="fr-closing-panel fr-reveal" ref={revealRef}>
           <div className="fr-closing-text">
-            <p className="fr-eyebrow">In season now</p>
-            <h2 className="fr-sec-title">Not sure what is good this week?</h2>
+            <p className="fr-eyebrow">Help choosing</p>
+            <h2 className="fr-sec-title">Need help choosing?</h2>
             <p className="fr-sec-sub">
-              Stock changes with the market. Call the shop and whoever is packing that morning will tell you what came in well.
+              Stock changes daily with the market. Call us and we will tell you what is best today.
             </p>
           </div>
 
@@ -32,7 +32,7 @@ export default function ClosingBand() {
       </div>
 
       <style>{`
-        .fr-closing { background: var(--fr-surface); }
+        .fr-closing { background: transparent; }
         .fr-closing-panel { display: grid; grid-template-columns: 1.2fr 0.8fr; align-items: center; gap: var(--fr-s8); padding: var(--fr-s9) var(--fr-s8); background: var(--fr-brand-tint); border-radius: var(--fr-r-surface); }
         .fr-closing-text { min-width: 0; }
         .fr-closing-text .fr-sec-sub { margin-top: var(--fr-s3); }
