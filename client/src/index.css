@@ -8,9 +8,9 @@
 
   --mobile-search-height: 50px;
 
-  --navbar-height-desktop: 88px;
+  --navbar-height-desktop: 128px;
 
-  --navbar-height-mobile: 120px;
+  --navbar-height-mobile: 122px;
 
   --container-width: 1600px;
 
@@ -22,27 +22,51 @@
   --ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
   --ease-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
 
-  --fr-canvas: #F5F8F3;
-  --fr-surface: #FFFFFF;
-  --fr-surface-2: #EEF3EC;
-  --fr-text: #16211B;
-  --fr-text-2: #47564D;
-  --fr-text-3: #86938B;
-  --fr-line: #DCE5DD;
-  --fr-line-strong: #C3D0C4;
-  --fr-brand: #1B4D3E;
-  --fr-brand-press: #123A2E;
-  --fr-brand-tint: #E3EFE7;
-  --fr-warm: #C8562F;
-  --fr-warm-tint: #F6E2D8;
-  --fr-success: #2E7D46;
+  --fr-pear: #E4EFC8;
+  --fr-pear-soft: #F3F8E6;
+  --fr-pear-deep: #C5D89E;
+  --fr-pear-dark: #2F3D1C;
+  --fr-rose: #EBB0AC;
+  --fr-rose-soft: #F8DCD9;
+  --fr-rose-deep: #C0727A;
+  --fr-rose-dark: #7A3C46;
+  --fr-rosegold: #F6DDD0;
+  --fr-rosegold-soft: #FDF1EB;
+  --fr-rosegold-deep: #E9C3B0;
+  --fr-gold-1: #6B4E0B;
+  --fr-gold-2: #9A7318;
+  --fr-gold-3: #C9A227;
+  --fr-gold-4: #E6C766;
+  --fr-gold-5: #FAF0C6;
+  --fr-gold: #B08420;
+  --fr-gold-soft: #E6C766;
+  --fr-gold-deep: #7E5C0E;
+  --fr-ink: #15150F;
+
+  --fr-ground: #FDECEA;
+  --fr-canvas: transparent;
+  --fr-surface: #FFFDF6;
+  --fr-surface-2: #F3F8E6;
+  --fr-text: #15150F;
+  --fr-text-2: #4B4B3E;
+  --fr-text-3: #6E6E5A;
+  --fr-line: #D9E5C0;
+  --fr-line-strong: #C0CFA1;
+  --fr-brand: #15150F;
+  --fr-brand-press: #33332A;
+  --fr-brand-tint: #F3F8E6;
+  --fr-warm: #B8862B;
+  --fr-warm-tint: #F7EBCD;
+  --fr-success: #3F7A3A;
   --fr-danger: #B23A2E;
   --fr-info: #3C6E8F;
   --fr-info-tint: #E3EDF3;
-  --fr-on-brand: #FFFFFF;
-  --fr-scrim: rgba(18, 32, 26, 0.5);
+  --fr-on-brand: #FFFDF6;
+  --fr-scrim: rgba(21, 21, 15, 0.55);
 
   --fr-font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --fr-font-hero: 'DM Serif Display', 'Playfair Display', Georgia, serif;
+  --fr-font-numeric: 'Space Grotesk', 'Manrope', system-ui, sans-serif;
   --fr-font-sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --fr-font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
 
@@ -131,6 +155,7 @@
 }
 
 html {
+  background-color: var(--fr-ground);
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -147,6 +172,7 @@ body {
   line-height: var(--fr-lh-normal);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  overflow-x: clip;
 }
 
 h1,
@@ -255,12 +281,12 @@ body {
 }
 
 .page-content {
-  padding-top: var(--navbar-height-mobile);
+  padding-top: calc(var(--navbar-height-mobile) + var(--fr-s5));
 }
 
-@media (min-width: 900px) {
+@media (min-width: 901px) {
   .page-content {
-    padding-top: var(--navbar-height-desktop);
+    padding-top: calc(var(--navbar-height-desktop) + var(--fr-s6));
   }
 }
 
@@ -329,7 +355,7 @@ body {
 }
 
 .home-page {
-  background: #ffffff;
+  background: transparent;
 }
 
 .dot.active {
@@ -367,7 +393,7 @@ body {
 }
 
 .cart-page {
-  background: #fff;
+  background: transparent;
   min-height: 100vh;
   padding-top: 100px;
   color: #1a1a1a;
@@ -435,15 +461,49 @@ body {
 
 .fr-sec { padding: var(--fr-s10) 0; }
 .fr-sec-tight { padding: var(--fr-s9) 0; }
-.fr-sec-tint { background: var(--fr-surface-2); }
-.fr-sec-surface { background: var(--fr-surface); }
+.fr-sec-tint { background: rgba(243, 249, 231, 0.55); }
+.fr-sec-surface { background: transparent; }
 
 .fr-wrap { max-width: var(--fr-container); margin: 0 auto; padding: 0 var(--fr-s7); }
 
 .fr-sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--fr-s5); margin-bottom: var(--fr-s7); }
 .fr-sec-head-stack { flex-direction: column; align-items: center; text-align: center; }
-.fr-eyebrow { font-family: var(--fr-font-mono); font-size: var(--fr-fs-eyebrow); font-weight: var(--fr-fw-medium); line-height: var(--fr-lh-snug); letter-spacing: var(--fr-track-eyebrow); text-transform: uppercase; color: var(--fr-brand); margin: 0 0 var(--fr-s2); }
-.fr-sec-title { font-family: var(--fr-font-display); font-size: var(--fr-fs-headline); font-weight: var(--fr-fw-bold); line-height: var(--fr-lh-tight); letter-spacing: var(--fr-track-headline); color: var(--fr-text); margin: 0; }
+.fr-eyebrow { font-family: var(--fr-font-mono); font-size: var(--fr-fs-eyebrow); font-weight: var(--fr-fw-medium); line-height: var(--fr-lh-snug); letter-spacing: var(--fr-track-eyebrow); text-transform: uppercase; color: var(--fr-gold-deep); margin: 0 0 var(--fr-s2); }
+.fr-sec-title { font-family: var(--fr-font-display); font-size: var(--fr-fs-headline); font-weight: var(--fr-fw-bold); line-height: var(--fr-lh-tight); letter-spacing: var(--fr-track-headline); color: var(--fr-gold); margin: 0; }
+.fr-gold-reflect { color: var(--fr-gold); }
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .fr-sec-title,
+  .fr-gold-reflect {
+    background-image: linear-gradient(101deg,
+      var(--fr-gold-1) 0%,
+      var(--fr-gold-2) 14%,
+      var(--fr-gold-3) 28%,
+      var(--fr-gold-4) 38%,
+      var(--fr-gold-5) 45%,
+      var(--fr-gold-4) 52%,
+      var(--fr-gold-3) 66%,
+      var(--fr-gold-2) 84%,
+      var(--fr-gold-1) 100%);
+    background-size: 260% 100%;
+    background-position: 6% 50%;
+    background-repeat: no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: fr-gold-sheen 8s var(--fr-ease-standard) infinite;
+  }
+}
+
+@keyframes fr-gold-sheen {
+  0%, 100% { background-position: 6% 50%; }
+  50% { background-position: 94% 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fr-sec-title,
+  .fr-gold-reflect { animation: none; }
+}
 .fr-sec-sub { font-family: var(--fr-font-sans); font-size: var(--fr-fs-lead); font-weight: var(--fr-fw-regular); line-height: var(--fr-lh-normal); color: var(--fr-text-2); margin: var(--fr-s3) 0 0; max-width: 52ch; }
 .fr-sec-link { display: inline-flex; align-items: center; gap: var(--fr-s2); font-family: var(--fr-font-sans); font-size: var(--fr-fs-control); font-weight: var(--fr-fw-medium); line-height: var(--fr-lh-control); color: var(--fr-brand); text-decoration: none; white-space: nowrap; }
 .fr-sec-link:hover { color: var(--fr-brand-press); }
