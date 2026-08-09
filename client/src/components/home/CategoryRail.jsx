@@ -1,29 +1,30 @@
 import { Link } from 'react-router-dom';
-import { useRail } from '../../hooks/useRail';
-import { useReveal } from '../../hooks/useReveal';
 import { prefetchHandlers } from '../../hooks/usePrefetchRoute';
 import { loadShop } from '../../lib/routeLoaders';
-import RailControls from './RailControls';
+import AccordionGallery from './AccordionGallery';
 
 const CATEGORIES = [
-  { slug: 'fruits', label: 'Fresh Fruits', note: 'Hand-picked daily', img: 'https://images.unsplash.com/photo-1619566636858-adf3ef46400b?w=600&q=80' },
-  { slug: 'juices', label: 'Pure Juices', note: 'Cold-pressed, no sugar', img: 'https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=600&q=80' },
-  { slug: 'shakes', label: 'Fruit Shakes', note: 'Made to order', img: 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=600&q=80' },
-  { slug: 'salads', label: 'Fresh Salads', note: 'Crisp and seasonal', img: 'https://images.unsplash.com/photo-1505253716362-afaea1d3d1af?w=600&q=80' },
-  { slug: 'deals', label: 'Daily Deals', note: 'This week only', img: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=600&q=80' }
+  { slug: 'fruits', label: 'Fruits', note: 'Hand-picked daily', img: '/categories/fruits-900.jpg' },
+  { slug: 'juices', label: 'Juices', note: 'Cold-pressed, no sugar', img: '/categories/juices-900.jpg' },
+  { slug: 'shakes', label: 'Shakes', note: 'Made to order', img: '/categories/shakes-900.jpg' },
+  { slug: 'salads', label: 'Salads', note: 'Crisp and seasonal', img: '/categories/salads-900.jpg' },
+  { slug: 'deals', label: 'Deals', note: 'This week only', img: '/categories/deals-900.jpg' }
 ];
 
-export default function CategoryRail() {
-  const { trackRef, progressRef, prevRef, nextRef, scrollByPage } = useRail(CATEGORIES.length);
-  useReveal(trackRef);
+const GALLERY_ITEMS = CATEGORIES.map(({ slug, label, img }) => ({
+  image: img,
+  label,
+  link: `/shop?category=${slug}`
+}));
 
+export default function CategoryRail() {
   return (
     <section className="fr-sec fr-sec-tight fr-cats" aria-label="Shop by category">
       <div className="fr-wrap">
         <header className="fr-sec-head">
           <div>
-            <p className="fr-eyebrow">Start here</p>
-            <h2 className="fr-sec-title">What are you shopping for?</h2>
+            <p className="fr-eyebrow">Categories</p>
+            <h2 className="fr-sec-title">Shop by category</h2>
           </div>
           <Link to="/shop" className="fr-sec-link" {...prefetchHandlers(loadShop)}>
             View all
@@ -31,44 +32,37 @@ export default function CategoryRail() {
           </Link>
         </header>
 
-        <div className="fr-cats-track fr-reveal" ref={trackRef}>
-          {CATEGORIES.map(({ slug, label, note, img }, index) => (
-            <Link
-              key={slug}
-              to={`/shop?category=${slug}`}
-              className="fr-cat"
-              style={{ '--fr-stagger': index }}
-              {...prefetchHandlers(loadShop)}
-            >
-              <span className="fr-cat-disc">
-                <img src={img} alt="" aria-hidden="true" loading="lazy" decoding="async" />
-              </span>
-              <span className="fr-cat-label">{label}</span>
-              <span className="fr-cat-note">{note}</span>
-            </Link>
-          ))}
-        </div>
-
-        <RailControls progressRef={progressRef} prevRef={prevRef} nextRef={nextRef} onScroll={scrollByPage} label="categories" />
+        <AccordionGallery
+          items={GALLERY_ITEMS}
+          defaultIndex={2}
+          expandRatio={0.52}
+          trigger="hover"
+          accentColor="#FFFFFF"
+          overlayColor="#0C1A14"
+          textColor="#FFFFFF"
+          grayscale={false}
+          showLabels
+          duration={0.6}
+          ease="power3.out"
+          parallax={0.5}
+          tilt={8}
+          stagger={0.06}
+          height={460}
+          gap={10}
+          radius={16}
+          orientation="horizontal"
+          label="Shop by category"
+          linkProps={prefetchHandlers(loadShop)}
+        />
       </div>
 
       <style>{`
-        .fr-cats { background: var(--fr-surface-2); }
-        .fr-cats-track { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(180px, 1fr); gap: var(--fr-s5); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -ms-overflow-style: none; padding-bottom: var(--fr-s2); }
-        .fr-cats-track::-webkit-scrollbar { display: none; }
-        .fr-cat { scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--fr-s3); text-decoration: none; padding: var(--fr-s2); border-radius: var(--fr-r-card); }
-        .fr-cat-disc { width: 100%; max-width: 168px; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: var(--fr-surface); box-shadow: var(--fr-elev-1); transition: transform var(--fr-dur-base) var(--fr-ease-settle), box-shadow var(--fr-dur-base) var(--fr-ease-standard); }
-        .fr-cat-disc img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .fr-cat:hover .fr-cat-disc { transform: translateY(-6px); box-shadow: var(--fr-elev-2); }
-        .fr-cat-label { font-family: var(--fr-font-sans); font-size: var(--fr-fs-control); font-weight: var(--fr-fw-medium); line-height: var(--fr-lh-snug); color: var(--fr-text); }
-        .fr-cat:hover .fr-cat-label { color: var(--fr-brand); }
-        .fr-cat-note { font-family: var(--fr-font-sans); font-size: var(--fr-fs-label); font-weight: var(--fr-fw-regular); line-height: var(--fr-lh-snug); color: var(--fr-text-2); }
-        .fr-cat:focus-visible { outline: 2px solid var(--fr-brand); outline-offset: 3px; }
-
-        @media (prefers-reduced-motion: reduce) { .fr-cat-disc { transition: none; } }
-        @media (max-width: 900px) {
-          .fr-cats-track { grid-auto-columns: minmax(140px, 45%); gap: var(--fr-s4); }
-        }
+        .fr-cats { position: relative; isolation: isolate; background-color: var(--fr-rose-dark); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23c)' opacity='0.55'/%3E%3C/svg%3E"), radial-gradient(120% 90% at 22% 0%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 58%), linear-gradient(168deg, rgba(255, 255, 255, 0.08) 0%, rgba(0, 0, 0, 0.24) 100%); background-size: 200px 200px, 100% 100%, 100% 100%; background-blend-mode: overlay, normal, normal; }
+        .fr-cats .fr-eyebrow { color: var(--fr-rosegold); }
+        .fr-cats .fr-sec-title.fr-sec-title { background-image: linear-gradient(101deg, var(--fr-gold-2) 0%, var(--fr-gold-3) 18%, var(--fr-gold-4) 34%, var(--fr-gold-5) 46%, var(--fr-gold-4) 58%, var(--fr-gold-3) 78%, var(--fr-gold-2) 100%); }
+        .fr-cats .fr-sec-link { color: #FFFDF6; }
+        .fr-cats .fr-sec-link:hover { color: var(--fr-rosegold); }
+        .fr-cats .fr-sec-link:focus-visible { outline-color: var(--fr-rosegold); }
       `}</style>
     </section>
   );
