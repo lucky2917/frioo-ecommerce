@@ -210,10 +210,11 @@ export const AuthProvider = ({ children }) => {
     }
   }, [fetchProfile]);
 
-  const signInWithGoogle = useCallback(async (redirectPath = '/onboarding') => {
+  const signInWithGoogle = useCallback(async (redirectPath) => {
+    const returnPath = typeof redirectPath === 'string' ? redirectPath : '/onboarding';
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${window.location.origin}${redirectPath}` }
+      options: { redirectTo: `${window.location.origin}${returnPath}` }
     });
     if (error) logger.error('Google sign in failed:', error);
     return !error;
