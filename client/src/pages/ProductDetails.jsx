@@ -11,6 +11,7 @@ import { notify } from '../lib/feedbackStore';
 import { logger } from '../utils/logger';
 
 import { useCart } from '../context/cart-context';
+import { useStoreSettings } from '../context/store-settings-context';
 import { useProduct } from '../hooks/useProduct';
 
 const WEIGHT_OPTIONS = [
@@ -60,6 +61,7 @@ const DELIVERY_FACTS = [
 
 export default function ProductDetails() {
   const { addToCart } = useCart();
+  const { accepting = true, isCategoryUnavailable } = useStoreSettings();
   const { id } = useParams();
   const { product, products, loading, error, refetch } = useProduct(id);
 
@@ -162,6 +164,9 @@ export default function ProductDetails() {
   const unitSuffix = product.unit === 'kg' ? '/ kg' : product.unit === 'item' ? 'each' : product.unit ? `/ ${product.unit}` : '';
   const stockState = getStockState(product);
   const soldOut = stockState?.available === false;
+  const sectionOff = isCategoryUnavailable ? isCategoryUnavailable(product.category) : false;
+  const blocked = soldOut || sectionOff || !accepting;
+  const blockedLabel = sectionOff ? 'Section unavailable' : !accepting ? 'Store closed' : 'Out of stock';
 
   const nutrition = product.nutrition || {};
   const nutritionItems = [
@@ -174,7 +179,7 @@ export default function ProductDetails() {
   const hasOptions = Boolean(selectedWeight) || product.nutrition?.exclusions?.length > 0 || product.nutrition?.ingredients?.length > 0;
 
   const handleAddToCart = () => {
-    if (soldOut) return;
+    if (blocked) return;
 
     let finalPrice = product.price_cents / 100;
     let variantLabel = 'Standard';
@@ -391,12 +396,12 @@ export default function ProductDetails() {
 
             <div className="pd-actions">
               <div className="pd-qty">
-                <button onClick={() => setQty(q => Math.max(1, q - 1))} disabled={soldOut || qty <= 1} aria-label="Decrease quantity">&minus;</button>
+                <button onClick={() => setQty(q => Math.max(1, q - 1))} disabled={blocked || qty <= 1} aria-label="Decrease quantity">&minus;</button>
                 <span aria-live="polite">{qty}</span>
-                <button onClick={() => setQty(q => Math.min(MAX_QTY, q + 1))} disabled={soldOut || qty >= MAX_QTY} aria-label="Increase quantity">+</button>
+                <button onClick={() => setQty(q => Math.min(MAX_QTY, q + 1))} disabled={blocked || qty >= MAX_QTY} aria-label="Increase quantity">+</button>
               </div>
-              <button className={`pd-add${committed ? ' pd-add-done' : ''}`} onClick={handleAddToCart} aria-disabled={soldOut}>
-                {soldOut ? 'Out of stock' : committed ? (
+              <button className={`pd-add${committed ? ' pd-add-done' : ''}`} onClick={handleAddToCart} aria-disabled={blocked}>
+                {blocked ? blockedLabel : committed ? (
                   <>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
                     Added
