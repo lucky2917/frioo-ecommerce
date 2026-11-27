@@ -1,12 +1,18 @@
 import React from 'react';
 import SEO from '../../components/SEO';
+import { useStoreSettings } from '../../context/store-settings-context';
+import { formatOpeningHours } from '../../utils/storeHours';
+import { MIN_CART_VALUE } from '../../config/constants';
 
 export default function ShippingPolicy() {
+  const { settings, loaded } = useStoreSettings();
+  const { deliveryFee, freeDeliveryThreshold } = settings;
+
   return (
     <div className="legal-page">
       <SEO
         title="Shipping & Delivery Policy — Fruit Delivery in Vizag"
-        description="Frioo's shipping and delivery policy for Visakhapatnam. Free delivery on orders above ₹299. 30-60 min delivery within 6km radius in Vizag. Open 7AM-10PM daily."
+        description="Frioo's shipping and delivery policy for Visakhapatnam. Delivery charges, timings and coverage for Frioo in Visakhapatnam. 30-60 min delivery within a 6 km radius in Vizag."
         canonical="/shipping"
         keywords="frioo delivery vizag, fruit delivery charges vizag, frioo shipping visakhapatnam, free delivery fruits vizag"
       />
@@ -21,15 +27,15 @@ export default function ShippingPolicy() {
 
         <section>
           <h2>2. Delivery Times</h2>
-          <p>Standard delivery: 30-60 minutes during business hours (7 AM - 10 PM). Orders placed before 9:00 PM are delivered the same day.</p>
+          <p>Standard delivery: 30-60 minutes during kitchen hours{loaded ? ` (${formatOpeningHours(settings)})` : ''}. Orders placed before 9:00 PM are delivered the same day.</p>
         </section>
 
         <section>
           <h2>3. Delivery Charges</h2>
           <ul>
-            <li>Free delivery on orders above ₹299</li>
-            <li>₹49 delivery fee for orders below ₹299</li>
-            <li>Minimum order: ₹99</li>
+            <li>Free delivery on orders of ₹{freeDeliveryThreshold} or more</li>
+            <li>₹{deliveryFee} delivery fee for orders below ₹{freeDeliveryThreshold}</li>
+            <li>Minimum order for delivery: ₹{MIN_CART_VALUE}</li>
           </ul>
         </section>
 

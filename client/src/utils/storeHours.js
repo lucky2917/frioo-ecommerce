@@ -22,6 +22,8 @@ export const formatHour = (hour) => {
   return `${display}${period}`;
 };
 
+export const formatOpeningHours = (settings) => `${formatHour(settings.opensAtHour)} to ${formatHour(settings.closesAtHour)}, every day`;
+
 export const isWithinOpeningHours = (settings, date = new Date()) => {
   if (!settings) return true;
   const { hour } = getStoreHour(date);

@@ -1,8 +1,13 @@
 import React from 'react';
 import Disclosure from '../../components/Disclosure';
 import SEO from '../../components/SEO';
+import { useStoreSettings } from '../../context/store-settings-context';
+import { formatOpeningHours } from '../../utils/storeHours';
+import { MIN_CART_VALUE } from '../../config/constants';
 
 export default function HelpFAQs() {
+    const { settings, loaded } = useStoreSettings();
+    const deliveryHours = loaded ? formatOpeningHours(settings) : 'every day during kitchen hours';
 
     const faqs = [
         {
@@ -14,11 +19,11 @@ export default function HelpFAQs() {
                 },
                 {
                     q: 'What are your delivery hours?',
-                    a: 'We deliver from 7:00 AM to 10:00 PM, seven days a week. Orders placed before 9:00 PM are delivered the same day.'
+                    a: `We deliver ${deliveryHours}. Orders placed before 9:00 PM are delivered the same day. Calls and WhatsApp are answered 24/7.`
                 },
                 {
                     q: 'Is there a minimum order amount?',
-                    a: 'Yes, the minimum order amount is ₹99 for delivery. There is no minimum for store pickup.'
+                    a: `Yes, the minimum order amount is ₹${MIN_CART_VALUE} for delivery. There is no minimum for store pickup.`
                 },
                 {
                     q: 'How long does delivery take?',

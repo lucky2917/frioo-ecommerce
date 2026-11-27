@@ -1,16 +1,17 @@
 import React from 'react';
 import SEO from '../../components/SEO';
+import { useStoreSettings } from '../../context/store-settings-context';
+import { formatOpeningHours } from '../../utils/storeHours';
+import { STORE_PHONE_DISPLAY, STORE_PHONE_HREF, STORE_WHATSAPP_HREF } from '../../config/constants';
 
 export default function OurStores() {
+  const { settings, loaded } = useStoreSettings();
   const store = {
     name: 'Frioo Visakhapatnam',
     address: 'Railway Quarters, Allipuram, Visakhapatnam Urban, Visakhapatnam, Andhra Pradesh 530004',
     lat: 17.721086639920603,
     lng: 83.29694119604164,
-    phone: '+91 9347043329',
-    email: 'frioo.trust@gmail.com',
-    hours: '7:00 AM - 10:00 PM',
-    daysOpen: 'Monday - Sunday'
+    email: 'frioo.trust@gmail.com'
   };
 
   const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${store.lat},${store.lng}`;
@@ -21,7 +22,7 @@ export default function OurStores() {
     <div className="stores-page">
       <SEO
         title="Frioo Store in Visakhapatnam — Visit Our Fresh Fruit Shop in Vizag"
-        description="Visit Frioo's flagship store in Allipuram, Visakhapatnam. Fresh fruits, juices, milkshakes & salads. Open 7AM-10PM daily. Get directions to the best fruit shop in Vizag."
+        description="Visit Frioo's flagship store in Allipuram, Visakhapatnam. Fresh fruits, juices, milkshakes & salads. Open every day. Get directions to the best fruit shop in Vizag."
         canonical="/stores"
         keywords="frioo store vizag, frioo visakhapatnam location, fruit shop allipuram vizag, juice shop near me vizag, frioo store address, fresh fruit shop visakhapatnam"
       />
@@ -30,10 +31,6 @@ export default function OurStores() {
           <div className="hero-content">
             <h1>Visit Our Store</h1>
             <p className="subtitle">Experience fresh, healthy living in person</p>
-          </div>
-          <div className="hero-decoration">
-            <div className="decoration-circle"></div>
-            <div className="decoration-circle"></div>
           </div>
         </div>
 
@@ -70,9 +67,9 @@ export default function OurStores() {
                   </svg>
                 </div>
                 <div className="detail-content">
-                  <h3>Opening Hours</h3>
-                  <p>{store.hours}</p>
-                  <p className="days">{store.daysOpen}</p>
+                  <h3>Kitchen and delivery hours</h3>
+                  <p>{loaded ? formatOpeningHours(settings) : 'Every day'}</p>
+                  <p className="days">Calls and WhatsApp answered 24/7</p>
                 </div>
               </div>
 
@@ -84,7 +81,8 @@ export default function OurStores() {
                 </div>
                 <div className="detail-content">
                   <h3>Contact</h3>
-                  <p><a href={`tel:${store.phone}`}>{store.phone}</a></p>
+                  <p><a href={STORE_PHONE_HREF}>{STORE_PHONE_DISPLAY}</a></p>
+                  <p><a href={STORE_WHATSAPP_HREF} target="_blank" rel="noopener noreferrer">Message us on WhatsApp</a></p>
                   <p><a href={`mailto:${store.email}`}>{store.email}</a></p>
                 </div>
               </div>
@@ -98,7 +96,7 @@ export default function OurStores() {
                 </svg>
                 Get Directions
               </a>
-              <a href={`tel:${store.phone}`} className="btn-secondary">
+              <a href={STORE_PHONE_HREF} className="btn-secondary">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
                   <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
                 </svg>
@@ -179,54 +177,12 @@ export default function OurStores() {
           margin: 0;
         }
 
-        .hero-decoration {
-          position: absolute;
-          top: 50%;
-          left: 50%;
-          transform: translate(-50%, -50%);
-          z-index: 1;
-          pointer-events: none;
-        }
-
-        .decoration-circle {
-          position: absolute;
-          border: 2px solid var(--fr-line);
-          border-radius: 50%;
-          animation: pulse-circle 3s ease-in-out infinite;
-        }
-
-        .decoration-circle:nth-child(1) {
-          width: 300px;
-          height: 300px;
-          top: -150px;
-          left: -150px;
-        }
-
-        .decoration-circle:nth-child(2) {
-          width: 500px;
-          height: 500px;
-          top: -250px;
-          left: -250px;
-          animation-delay: 1.5s;
-        }
-
-        @keyframes pulse-circle {
-          0%, 100% {
-            transform: scale(1);
-            opacity: 0.3;
-          }
-          50% {
-            transform: scale(1.1);
-            opacity: 0.1;
-          }
-        }
-
         .main-store-card {
           display: grid;
           grid-template-columns: 1fr 1fr;
           gap: 40px;
           background: white;
-          border-radius: var(--fr-r-pill);
+          border-radius: var(--fr-r-surface);
           padding: 48px;
           box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
           margin-bottom: 60px;
@@ -260,8 +216,6 @@ export default function OurStores() {
           border-radius: var(--fr-r-pill);
           font-size: var(--fr-fs-label);
           font-weight: var(--fr-fw-medium);
-          text-transform: uppercase;
-          letter-spacing: var(--fr-track-eyebrow);
           width: fit-content;
           box-shadow: var(--fr-elev-2);
         }
@@ -310,8 +264,6 @@ export default function OurStores() {
           line-height: var(--fr-lh-snug);
           font-weight: var(--fr-fw-medium);
           color: var(--fr-text-3);
-          text-transform: uppercase;
-          letter-spacing: var(--fr-track-eyebrow);
           margin: 0 0 8px 0;
         }
 
@@ -385,7 +337,7 @@ export default function OurStores() {
 
         .map-container {
           position: relative;
-          border-radius: var(--fr-r-pill);
+          border-radius: var(--fr-r-surface);
           overflow: hidden;
           box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
         }
@@ -424,7 +376,7 @@ export default function OurStores() {
           text-align: center;
           background: linear-gradient(135deg, var(--fr-text) 0%, var(--fr-text) 100%);
           padding: 60px 40px;
-          border-radius: var(--fr-r-pill);
+          border-radius: var(--fr-r-surface);
           color: white;
           position: relative;
           overflow: hidden;

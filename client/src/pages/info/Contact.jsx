@@ -1,10 +1,13 @@
 import React from 'react';
 import SEO from '../../components/SEO';
+import { PhoneIcon, WhatsAppIcon } from '../../components/contact/ContactIcons';
+import { useStoreSettings } from '../../context/store-settings-context';
+import { formatOpeningHours } from '../../utils/storeHours';
+import { STORE_PHONE_DISPLAY, STORE_PHONE_HREF, STORE_WHATSAPP_HREF } from '../../config/constants';
 
 export default function Contact() {
-
-
-
+  const { settings, loaded } = useStoreSettings();
+  const kitchenHours = loaded ? formatOpeningHours(settings) : 'Every day';
 
   return (
     <div className="contact-page">
@@ -49,8 +52,8 @@ export default function Contact() {
                 <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
               </svg>
               <div>
-                <h3>Phone</h3>
-                <p>+91 9347043329</p>
+                <h3>Phone and WhatsApp</h3>
+                <p>{STORE_PHONE_DISPLAY}<br />Answered 24/7</p>
               </div>
             </div>
 
@@ -82,8 +85,8 @@ export default function Contact() {
                 <polyline points="12 6 12 12 16 14" />
               </svg>
               <div>
-                <h3>Business Hours</h3>
-                <p>Monday - Sunday<br />7:00 AM - 10:00 PM</p>
+                <h3>Kitchen and delivery hours</h3>
+                <p>{kitchenHours}</p>
               </div>
             </div>
           </div>
@@ -91,20 +94,23 @@ export default function Contact() {
           <div className="contact-form-wrapper">
             <h2>Talk to us</h2>
             <p className="contact-unavailable-lead">
-              Online messages aren&apos;t running yet, so anything sent here would go nowhere.
-              Call or email instead and a person will pick it up.
+              Call or WhatsApp us any time, day or night, about an order, a product or delivery. Someone answers straight away.
             </p>
             <div className="contact-direct">
-              <a className="contact-direct-action" href="tel:+919347043329">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
-                Call +91 93470 43329
+              <a className="contact-direct-action contact-direct-whatsapp" href={STORE_WHATSAPP_HREF} target="_blank" rel="noopener noreferrer">
+                <WhatsAppIcon size={20} />
+                Chat on WhatsApp
+              </a>
+              <a className="contact-direct-action" href={STORE_PHONE_HREF}>
+                <PhoneIcon size={18} />
+                Call {STORE_PHONE_DISPLAY}
               </a>
               <a className="contact-direct-action contact-direct-secondary" href="mailto:frioo.trust@gmail.com">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" /><polyline points="22,6 12,13 2,6" /></svg>
                 Email frioo.trust@gmail.com
               </a>
             </div>
-            <p className="contact-unavailable-note">We answer between 7:00 AM and 10:00 PM, every day.</p>
+            <p className="contact-unavailable-note">Email replies can take a little longer than a call or a WhatsApp message.</p>
           </div>
         </div>
       </div>
@@ -219,6 +225,8 @@ export default function Contact() {
         .contact-direct { display: flex; flex-direction: column; gap: 12px; }
         .contact-direct-action { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 20px; border-radius: var(--fr-r-control); background: var(--fr-brand); color: var(--fr-on-brand); font-family: var(--fr-font-sans); font-size: var(--fr-fs-control); font-weight: var(--fr-fw-medium); line-height: var(--fr-lh-control); }
         .contact-direct-action:hover { background: var(--fr-brand-press); }
+        .contact-direct-whatsapp { background: var(--fr-whatsapp); }
+        .contact-direct-whatsapp:hover { background: var(--fr-whatsapp-press); }
         .contact-direct-secondary { background: var(--fr-surface); color: var(--fr-text); border: 1px solid var(--fr-line-strong); }
         .contact-direct-secondary:hover { background: var(--fr-surface-2); }
         .contact-unavailable-note { font-family: var(--fr-font-sans); font-size: var(--fr-fs-caption); font-weight: var(--fr-fw-regular); line-height: var(--fr-lh-normal); color: var(--fr-text-3); margin: 16px 0 0; }
