@@ -107,6 +107,10 @@ export default function InstallPrompt() {
         .fr-install-later:hover { color: var(--fr-text); }
         .fr-install-go:focus-visible, .fr-install-later:focus-visible { outline: 2px solid var(--fr-brand); outline-offset: 2px; }
 
+        @media (max-width: 900px) {
+          body:has(.fr-dock) .fr-install { right: calc(54px + 2 * var(--fr-s3) + env(safe-area-inset-right)); }
+        }
+
         .fr-pwa-scrim { position: fixed; inset: 0; z-index: var(--fr-z-modal); background: var(--fr-scrim); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: var(--fr-s5); }
         .fr-pwa-sheet { width: 100%; max-width: 420px; background: var(--fr-surface); border-radius: var(--fr-r-surface); box-shadow: var(--fr-elev-3); padding: var(--fr-s6); padding-bottom: max(var(--fr-s6), env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: var(--fr-s4); }
         .fr-pwa-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--fr-s4); }
