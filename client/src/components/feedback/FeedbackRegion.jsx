@@ -64,12 +64,8 @@ export default function FeedbackRegion() {
         @keyframes fr-feedback-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
 
         @media (max-width: 768px) {
-          .fr-feedback-region { top: auto; bottom: calc(var(--fr-s4) + env(safe-area-inset-bottom)); left: var(--fr-s4); right: var(--fr-s4); max-width: none; }
-          @media (prefers-reduced-motion: no-preference) {
-            .fr-feedback { animation: fr-feedback-in-mobile var(--fr-dur-base) var(--fr-ease-settle); }
-          }
+          .fr-feedback-region { top: calc(var(--navbar-height-mobile) + var(--fr-s3)); left: var(--fr-s4); right: var(--fr-s4); max-width: none; }
         }
-        @keyframes fr-feedback-in-mobile { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
       `}</style>
     </div>
   );
