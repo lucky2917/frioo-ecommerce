@@ -16,6 +16,9 @@ const TONE_VARS = {
 
 const statusColor = (status) => TONE_VARS[getStatusPresentation(status).tone] || TONE_VARS.info;
 const statusLabel = (s) => s.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+const customerName = (order) => order.customer_name || order.profiles?.full_name || 'Guest';
+const customerPhone = (order) => order.customer_phone || order.profiles?.phone_number || null;
+const hasLocation = (order) => order.customer_lat != null && order.customer_lng != null;
 
 const OrderTypeBadge = ({ type }) => {
     const delivery = type === 'delivery';
@@ -128,8 +131,8 @@ export default function AdminOrders() {
             const q = searchTerm.toLowerCase();
             const matchesSearch = !searchTerm ||
                 order.id?.toString().toLowerCase().includes(q) ||
-                order.profiles?.full_name?.toLowerCase().includes(q) ||
-                order.profiles?.phone_number?.includes(searchTerm) ||
+                customerName(order).toLowerCase().includes(q) ||
+                customerPhone(order)?.replace(/\s/g, '').includes(searchTerm.replace(/\s/g, '')) ||
                 order.address?.toLowerCase().includes(q);
 
             const matchesStatus = statusFilter === 'all' || order.status === statusFilter;
@@ -148,11 +151,15 @@ export default function AdminOrders() {
     };
 
     const openDirections = (order) => {
-        if (!order.address) {
-            notify.error('No delivery address available');
+        if (hasLocation(order)) {
+            window.open(`https://www.google.com/maps/search/?api=1&query=${order.customer_lat},${order.customer_lng}`, '_blank', 'noopener');
             return;
         }
-        window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(order.address)}`, '_blank');
+        if (!order.address) {
+            notify.error('No address or location saved for this order');
+            return;
+        }
+        window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(order.address)}`, '_blank', 'noopener');
     };
 
     const metricCards = (
@@ -250,10 +257,10 @@ export default function AdminOrders() {
                                         </div>
                                         <div className="ao-customer-row">
                                             <div className="ao-avatar" aria-hidden="true">
-                                                {order.profiles?.full_name?.charAt(0).toUpperCase() || 'G'}
+                                                {customerName(order).charAt(0).toUpperCase()}
                                             </div>
                                             <div>
-                                                <div className="ao-customer-name">{order.profiles?.full_name || 'Guest'}</div>
+                                                <div className="ao-customer-name">{customerName(order)}</div>
                                                 <div className="ao-meta">
                                                     <span>{new Date(order.created_at).toLocaleString('en-IN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
                                                     <span className="ao-items-pill">{totalItems} item{totalItems !== 1 ? 's' : ''}</span>
@@ -287,7 +294,9 @@ export default function AdminOrders() {
                                             <div className="ao-section-title">Customer &amp; order info</div>
                                             <div className="ao-detail-row">
                                                 <span className="ao-detail-label">Phone</span>
-                                                <a href={`tel:${order.profiles?.phone_number}`} className="ao-detail-link">{order.profiles?.phone_number || 'No phone'}</a>
+                                                {customerPhone(order)
+                                                    ? <a href={`tel:${customerPhone(order).replace(/\s/g, '')}`} className="ao-detail-link">{customerPhone(order)}</a>
+                                                    : <span className="ao-detail-value">No phone saved</span>}
                                             </div>
                                             <div className="ao-detail-row">
                                                 <span className="ao-detail-label">Email</span>
@@ -297,22 +306,22 @@ export default function AdminOrders() {
                                                 <span className="ao-detail-label">Type</span>
                                                 <span className="ao-detail-value">{order.order_type === 'delivery' ? 'Delivery' : 'Pickup'}</span>
                                             </div>
-                                            {order.order_type === 'delivery' && order.address && (
+                                            {order.address && (
                                                 <div className="ao-detail-row">
                                                     <span className="ao-detail-label">Address</span>
                                                     <span className="ao-detail-value ao-address">{order.address}</span>
                                                 </div>
                                             )}
-                                            {order.order_type === 'delivery' && order.distance > 0 && (
+                                            {order.distance > 0 && (
                                                 <div className="ao-detail-row">
                                                     <span className="ao-detail-label">Distance</span>
                                                     <span className="ao-detail-value">{Number(order.distance).toFixed(1)} km</span>
                                                 </div>
                                             )}
-                                            {order.order_type === 'delivery' && order.address && (
+                                            {(hasLocation(order) || order.address) && (
                                                 <button className="adm-btn adm-btn-secondary adm-btn-sm ao-directions" onClick={() => openDirections(order)}>
                                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11" /></svg>
-                                                    Get directions
+                                                    {order.order_type === 'delivery' ? 'Get directions' : 'Open customer location'}
                                                 </button>
                                             )}
                                         </div>
