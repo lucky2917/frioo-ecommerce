@@ -74,7 +74,7 @@ export default function CartSuggestions({ products, cartItems, onAdd, isCategory
       <style>{`
         .cs { margin: var(--fr-s6) 0 0; }
         .cs-head { margin-bottom: var(--fr-s4); }
-        .cs-title { margin: 0; font-family: var(--fr-font-mono); font-size: 0.6875rem; font-weight: var(--fr-fw-medium); line-height: 1; letter-spacing: var(--fr-track-eyebrow); text-transform: uppercase; color: var(--fr-gold-deep); }
+        .cs-title { margin: 0; font-family: var(--fr-font-sans); font-size: 0.8125rem; font-weight: var(--fr-fw-medium); line-height: 1; color: var(--fr-gold-deep); }
         .cs-sub { margin: 6px 0 0; font-family: var(--fr-font-sans); font-size: var(--fr-fs-label); line-height: 1.5; color: var(--fr-text-3); }
 
         .cs-row { list-style: none; margin: 0; padding: 0 0 var(--fr-s2); display: flex; gap: var(--fr-s3); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
@@ -83,7 +83,7 @@ export default function CartSuggestions({ products, cartItems, onAdd, isCategory
         .cs-media { display: block; aspect-ratio: 4 / 3; border-radius: var(--fr-r-control); overflow: hidden; background: var(--fr-surface-2); }
         .cs-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .cs-body { display: flex; flex-direction: column; gap: 2px; padding: 0 2px; min-width: 0; }
-        .cs-name { font-family: var(--fr-font-hero); font-style: italic; font-size: var(--fr-fs-caption); font-weight: 400; line-height: 1.25; color: var(--fr-text); text-decoration: none; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .cs-name { font-family: var(--fr-font-sans); font-size: var(--fr-fs-caption); font-weight: var(--fr-fw-medium); line-height: 1.25; color: var(--fr-text); text-decoration: none; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
         .cs-price { font-family: var(--fr-font-numeric); font-size: var(--fr-fs-caption); font-weight: 500; letter-spacing: -0.004em; color: var(--fr-text-2); font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1, 'lnum' 1; }
         .cs-add { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 34px; background: none; border: 1px solid var(--fr-line-strong); border-radius: var(--fr-r-control); font-family: var(--fr-font-sans); font-size: var(--fr-fs-label); font-weight: var(--fr-fw-medium); line-height: 1; color: var(--fr-text); cursor: pointer; transition: background var(--fr-dur-quick) var(--fr-ease-standard), border-color var(--fr-dur-quick) var(--fr-ease-standard), color var(--fr-dur-quick) var(--fr-ease-standard); }
         .cs-add:hover { background: var(--fr-brand); border-color: var(--fr-brand); color: var(--fr-on-brand); }

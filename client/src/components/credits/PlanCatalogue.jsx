@@ -126,7 +126,7 @@ export default function PlanCatalogue({
 
             <style>{`
                 .pc { padding: var(--fr-s6); background: var(--fr-surface-2); border: 1px solid var(--fr-line); border-radius: var(--fr-r-card); margin-bottom: var(--fr-s6); }
-                .pc-title { margin: 0 0 4px; font-family: var(--fr-font-mono); font-size: 0.6875rem; font-weight: var(--fr-fw-medium); line-height: 1; letter-spacing: var(--fr-track-eyebrow); text-transform: uppercase; color: var(--fr-gold-deep); }
+                .pc-title { margin: 0 0 4px; font-family: var(--fr-font-sans); font-size: 0.8125rem; font-weight: var(--fr-fw-medium); line-height: 1; color: var(--fr-gold-deep); }
                 .pc-sub { margin: 0 0 var(--fr-s5); font-size: var(--fr-fs-caption); line-height: 1.55; color: var(--fr-text-2); }
                 .pc-list { list-style: none; margin: 0 0 var(--fr-s4); padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--fr-s3); }
                 .pc-plan { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: var(--fr-s2); width: 100%; padding: var(--fr-s5); padding-top: calc(var(--fr-s5) + 3px); background: var(--pc-tier-bg, var(--fr-surface)); border: 1px solid var(--pc-tier-line, var(--fr-line)); border-radius: var(--fr-r-card); text-align: left; cursor: pointer; transition: border-color var(--fr-dur-quick) var(--fr-ease-standard), box-shadow var(--fr-dur-quick) var(--fr-ease-standard); }
@@ -138,7 +138,7 @@ export default function PlanCatalogue({
                 .pc-plan:focus-visible { outline: 2px solid var(--fr-brand); outline-offset: 2px; }
                 .pc-plan-on { border-color: var(--pc-tier, var(--fr-brand)); box-shadow: inset 0 0 0 1px var(--pc-tier, var(--fr-brand)), 0 10px 24px -18px var(--pc-tier, rgba(0,0,0,0.4)); }
                 .pc-plan-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--fr-s2); }
-                .pc-plan-name { font-family: var(--fr-font-hero); font-style: italic; font-size: var(--fr-fs-lead); font-weight: 400; line-height: 1.2; color: var(--fr-text); }
+                .pc-plan-name { font-family: var(--fr-font-display); font-size: var(--fr-fs-lead); font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; color: var(--fr-text); }
                 .pc-plan-bonus { padding: 3px 9px; border-radius: var(--fr-r-pill); background: var(--fr-surface); border: 1px solid var(--pc-tier-line, var(--fr-line)); color: var(--pc-tier, var(--fr-pear-dark)); font-family: var(--fr-font-numeric); font-size: var(--fr-fs-label); font-weight: 500; letter-spacing: -0.004em; white-space: nowrap; font-variant-numeric: tabular-nums; }
                 .pc-plan-value { display: flex; align-items: baseline; gap: var(--fr-s3); font-variant-numeric: tabular-nums; }
                 .pc-plan-pay { font-family: var(--fr-font-numeric); font-size: var(--fr-fs-caption); font-weight: 500; letter-spacing: -0.004em; color: var(--fr-text-2); font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1, 'lnum' 1; }
@@ -155,8 +155,8 @@ export default function PlanCatalogue({
                 .pc-status { padding: var(--fr-s5); background: var(--fr-surface); border: 1px solid var(--fr-line); border-left: 3px solid var(--fr-brand); border-radius: var(--fr-r-card); }
                 .pc-status-stop { border-left-color: #B23A2E; }
                 .pc-status-done { border-left-color: #1B7A4B; }
-                .pc-status-label { margin: 0; font-family: var(--fr-font-mono); font-size: var(--fr-fs-label); letter-spacing: 0.08em; text-transform: uppercase; color: var(--fr-text-3); }
-                .pc-status-plan { margin: 4px 0 var(--fr-s2); font-family: var(--fr-font-hero); font-style: italic; font-size: var(--fr-fs-lead); font-weight: 400; line-height: 1.2; color: var(--fr-text); }
+                .pc-status-label { margin: 0; font-family: var(--fr-font-sans); font-size: var(--fr-fs-label); color: var(--fr-text-3); }
+                .pc-status-plan { margin: 4px 0 var(--fr-s2); font-family: var(--fr-font-display); font-size: var(--fr-fs-lead); font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; color: var(--fr-text); }
                 .pc-status-terms { margin: 0 0 var(--fr-s2); font-size: var(--fr-fs-caption); line-height: 1.55; color: var(--fr-text-2); }
                 .pc-status-meta { margin: 0 0 var(--fr-s4); font-size: var(--fr-fs-label); color: var(--fr-text-3); }
                 .pc-status-next { margin: 0 0 var(--fr-s4); padding: var(--fr-s3) var(--fr-s4); background: var(--fr-surface-2); border-radius: var(--fr-r-card); font-size: var(--fr-fs-caption); line-height: 1.55; color: var(--fr-text-2); }

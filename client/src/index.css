@@ -396,13 +396,6 @@ body {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-@media (max-width: 900px) {
-  .cart-page {
-    padding-top: 140px;
-  }
-
-}
-
 @media (max-width: 1024px) {
   .info-cards-grid {
     grid-template-columns: repeat(2, 1fr);

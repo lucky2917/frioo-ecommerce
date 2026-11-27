@@ -205,7 +205,7 @@ export default function Navbar() {
         items={MENU_ITEMS}
         socialItems={SOCIAL_ITEMS}
         displaySocials
-        displayItemNumbering
+        displayItemNumbering={false}
         colors={['#E7F2EB', '#0F6B45']}
         accentColor="#0F6B45"
         logo="Frioo"

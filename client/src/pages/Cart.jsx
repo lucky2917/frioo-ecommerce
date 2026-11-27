@@ -484,7 +484,7 @@ export default function Cart() {
                 const hasPrefs = prefs && (prefs.exclusions?.length > 0 || prefs.removedIngredients?.length > 0 || prefs.note);
                 return (
                   <div className="fr-ci" key={itemKey}>
-                    <Link to={`/product/${item.id}`} className="fr-ci-media"><img loading="lazy" decoding="async" src={item.image} alt={item.title} /></Link>
+                    <Link to={`/product/${item.id}`} className="fr-ci-media" aria-label={item.title}>{item.image && <img loading="lazy" decoding="async" src={item.image} alt="" />}</Link>
                     <div className="fr-ci-main">
                       <div className="fr-ci-top">
                         <Link to={`/product/${item.id}`} className="fr-ci-title">{item.title}</Link>
@@ -818,7 +818,7 @@ const cartBaseStyles = `
   .cart-seg-on { background: var(--fr-surface) !important; color: var(--fr-text) !important; box-shadow: var(--fr-elev-1); }
   .cart-seg button:focus-visible { outline: 2px solid var(--fr-brand); outline-offset: -2px; }
   .cart-address { margin-bottom: var(--fr-s4); display: flex; flex-direction: column; gap: var(--fr-s2); }
-  .cart-address-label { font-family: var(--fr-font-sans); font-size: var(--fr-fs-eyebrow); font-weight: var(--fr-fw-medium); line-height: var(--fr-lh-snug); letter-spacing: var(--fr-track-eyebrow); text-transform: uppercase; color: var(--fr-text-3); }
+  .cart-address-label { font-family: var(--fr-font-sans); font-size: var(--fr-fs-eyebrow); font-weight: var(--fr-fw-medium); line-height: var(--fr-lh-snug); color: var(--fr-text-3); }
   .cart-address-row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--fr-s3); }
   .cart-address-text { font-family: var(--fr-font-sans); font-size: var(--fr-fs-body); font-weight: var(--fr-fw-regular); line-height: var(--fr-lh-normal); color: var(--fr-text); }
   .cart-address-link { font-family: var(--fr-font-sans); font-size: var(--fr-fs-control); font-weight: var(--fr-fw-medium); line-height: var(--fr-lh-control); color: var(--fr-brand); text-decoration: none; white-space: nowrap; flex-shrink: 0; }

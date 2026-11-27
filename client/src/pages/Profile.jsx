@@ -414,7 +414,6 @@ export default function Profile() {
           font-size: var(--fr-fs-label);
           font-weight: var(--fr-fw-medium);
           line-height: var(--fr-lh-snug);
-          text-transform: uppercase;
           color: var(--fr-text-3);
           border: 1px solid var(--fr-line);
           border-radius: var(--fr-r-pill);

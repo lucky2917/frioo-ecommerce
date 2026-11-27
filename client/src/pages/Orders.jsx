@@ -416,7 +416,6 @@ export default function Orders() {
           font-size: var(--fr-fs-label);
           font-weight: var(--fr-fw-medium);
           line-height: var(--fr-lh-snug);
-          text-transform: uppercase;
           padding: var(--fr-s2) var(--fr-s5);
         }
 

@@ -308,11 +308,9 @@
 
 .sm-socials-title {
   margin: 0;
-  font-family: var(--fr-font-mono, monospace);
-  font-size: 0.7rem;
+  font-family: var(--fr-font-sans);
+  font-size: 0.8125rem;
   font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--fr-text-3, #86938B);
 }
 

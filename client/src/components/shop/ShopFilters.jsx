@@ -42,7 +42,7 @@ export default function ShopFilters({ activeTab, setActiveTab, tabs, products, p
       <style>{`
         .fr-filters { display: flex; flex-direction: column; gap: var(--fr-s6); }
         .fr-filter-group { display: flex; flex-direction: column; gap: var(--fr-s3); }
-        .fr-filter-heading { font-family: var(--fr-font-sans); font-size: var(--fr-fs-eyebrow); font-weight: var(--fr-fw-medium); line-height: var(--fr-lh-snug); letter-spacing: var(--fr-track-eyebrow); text-transform: uppercase; color: var(--fr-text-3); margin: 0; }
+        .fr-filter-heading { font-family: var(--fr-font-sans); font-size: var(--fr-fs-eyebrow); font-weight: var(--fr-fw-medium); line-height: var(--fr-lh-snug); color: var(--fr-text-3); margin: 0; }
         .fr-filter-list { display: flex; flex-direction: column; }
         .fr-filter-row { display: flex; align-items: center; gap: var(--fr-s3); min-height: 44px; cursor: pointer; font-family: var(--fr-font-sans); font-size: var(--fr-fs-control); font-weight: var(--fr-fw-regular); line-height: var(--fr-lh-control); color: var(--fr-text-2); }
         .fr-filter-row:hover .fr-filter-label { color: var(--fr-brand); }

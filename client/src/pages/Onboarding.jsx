@@ -258,8 +258,6 @@ export default function Onboarding() {
           font-weight: var(--fr-fw-medium);
           line-height: var(--fr-lh-snug);
           color: var(--fr-text-2);
-          text-transform: uppercase;
-          letter-spacing: var(--fr-track-eyebrow);
           margin-top: 12px;
         }
 

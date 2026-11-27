@@ -46,7 +46,7 @@ export default function NotFound() {
           max-width: 500px;
           background: white;
           padding: 60px 40px;
-          border-radius: var(--fr-r-pill);
+          border-radius: var(--fr-r-surface);
           box-shadow: var(--fr-elev-1);
           border: 1px solid var(--fr-surface-2);
           animation: fadeUp 0.5s ease;

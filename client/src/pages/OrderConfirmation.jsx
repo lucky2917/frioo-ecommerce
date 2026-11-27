@@ -120,7 +120,7 @@ export default function OrderConfirmation() {
 
         .oc-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--fr-s4); margin: 0 0 var(--fr-s7); padding: var(--fr-s5); background: var(--fr-surface-2); border-radius: var(--fr-r-card); }
         .oc-fact { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-        .oc-fact dt { font-family: var(--fr-font-sans); font-size: var(--fr-fs-eyebrow); font-weight: var(--fr-fw-medium); line-height: var(--fr-lh-snug); letter-spacing: var(--fr-track-eyebrow); text-transform: uppercase; color: var(--fr-text-3); }
+        .oc-fact dt { font-family: var(--fr-font-sans); font-size: var(--fr-fs-eyebrow); font-weight: var(--fr-fw-medium); line-height: var(--fr-lh-snug); color: var(--fr-text-3); }
         .oc-fact dd { margin: 0; font-family: var(--fr-font-sans); font-size: var(--fr-fs-caption); font-weight: var(--fr-fw-regular); line-height: var(--fr-lh-normal); color: var(--fr-text); word-break: break-word; }
         .oc-fact-id { font-family: var(--fr-font-mono); font-weight: var(--fr-fw-bold); font-variant-numeric: tabular-nums; }
 
