@@ -357,6 +357,9 @@ export default function Shop() {
           .fr-only-mobile { display: flex; }
           .fr-only-desktop { display: none; }
         }
+        @media (min-width: 600px) and (max-width: 900px) {
+          .shop-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
 
         @media (prefers-reduced-motion: reduce) {
           .shop-loadmore-btn, .shop-filter-btn { transition: none; }

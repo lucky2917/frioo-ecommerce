@@ -51,6 +51,9 @@ export default function ProductRail({ eyebrow, title, description, products, onA
         @media (max-width: 900px) {
           .fr-prail-track { grid-auto-columns: calc((100% - 2 * var(--fr-s3) - var(--fr-s4)) / 2.15); gap: var(--fr-s3); margin-inline: calc(var(--fr-s4) * -1); padding-inline: var(--fr-s4); scroll-padding-inline: var(--fr-s4); }
         }
+        @media (min-width: 600px) and (max-width: 900px) {
+          .fr-prail-track { grid-auto-columns: calc((100% - 3 * var(--fr-s3) - var(--fr-s4)) / 3.2); }
+        }
       `}</style>
     </section>
   );

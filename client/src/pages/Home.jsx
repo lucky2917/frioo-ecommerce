@@ -234,7 +234,7 @@ export default function Home() {
           .fr-offer-code-text { flex: 1; justify-content: center; }
           .fr-browse-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--fr-s3); }
         }
-        @media (min-width: 901px) and (max-width: 1199px) {
+        @media (min-width: 600px) and (max-width: 1199px) {
           .fr-browse-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         }
         @media (prefers-reduced-motion: reduce) {
