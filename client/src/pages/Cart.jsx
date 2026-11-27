@@ -7,6 +7,7 @@ import { useStoreSettings } from '../context/store-settings-context';
 import { supabase } from '../lib/supabaseClient';
 import { logger } from '../utils/logger';
 import { sanitizeText } from '../utils/sanitize';
+import { validatePhoneNumber, validateAddress } from '../utils/validation';
 import { notify } from '../lib/feedbackStore';
 import { API_BASE_URL } from '../config/constants';
 import {
@@ -81,7 +82,7 @@ export default function Cart() {
   const [warningModal, setWarningModal] = useState({ show: false, distance: 0, lat: null, lng: null });
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
   const navigate = useNavigate();
-  const { user, profile, loading: authLoading } = useAuth();
+  const { user, profile, loading: authLoading, signInWithGoogle } = useAuth();
 
   const pendingFocusRef = useRef(null);
   const modalTriggerRef = useRef(null);
@@ -237,7 +238,7 @@ export default function Cart() {
     setEditRemovedIngredients(prev => prev.includes(val) ? prev.filter(i => i !== val) : [...prev, val]);
   };
 
-  const placeOrderInDB = async (distance = 0, userLat = null, userLng = null) => {
+  const placeOrderInDB = async (userLat, userLng) => {
     setIsPlacingOrder(true);
     setWarningModal({ show: false, distance: 0 });
 
@@ -278,8 +279,6 @@ export default function Cart() {
           : null,
         total_amount: finalTotal,
         order_type: orderType,
-        delivery_address: orderType === 'delivery' ? sanitizeText(profile?.address?.trim() || '') : null,
-        distance_km: distance,
         customer_lat: userLat,
         customer_lng: userLng,
         coupon_code: appliedCoupon?.code || null,
@@ -347,29 +346,27 @@ export default function Cart() {
     if (cartItems.length === 0) return;
 
     if (!user || !user.id) {
-      setCheckoutError('Sign in to place an order.');
+      signInWithGoogle('/onboarding?next=/cart');
       return;
     }
     if (isBelowMin) return;
 
-    if (orderType === 'delivery') {
-      const addr = profile?.address?.trim() || '';
-      if (!addr) {
-        setCheckoutError('Add a delivery address in your profile before ordering.');
-        navigate('/profile');
-        return;
-      }
-      if (addr.length < 10) {
-        setCheckoutError('Your delivery address looks incomplete. Update it in your profile.');
-        navigate('/profile');
-        return;
-      }
+    if (!validatePhoneNumber(profile?.phone_number || '')) {
+      notify.info('Add your mobile number so we can reach you about this order.');
+      navigate('/onboarding?next=/cart');
+      return;
+    }
+
+    if (!validateAddress(profile?.address || '')) {
+      notify.info('Add your full address so we can find you.');
+      navigate('/profile?edit=1&next=/cart');
+      return;
     }
 
     if (orderType === 'delivery' || orderType === 'takeaway') {
       setIsChecking(true);
       if (!navigator.geolocation) {
-        setCheckoutError('This browser cannot check your location. Choose pickup instead.');
+        setCheckoutError('This browser cannot share your location, and we save it with every order. Try another browser, or call or WhatsApp the store.');
         setIsChecking(false);
         return;
       }
@@ -386,18 +383,18 @@ export default function Cart() {
               setCheckoutError(`You are ${dist.toFixed(1)}km away and we deliver within ${MAX_DELIVERY_RANGE_KM}km. Choose pickup instead.`);
               return;
             }
-            placeOrderInDB(dist, userLat, userLon);
+            placeOrderInDB(userLat, userLon);
           } else {
             if (dist > MAX_TAKEAWAY_RANGE_KM) {
               setWarningModal({ show: true, distance: dist, lat: userLat, lng: userLon });
             } else {
-              placeOrderInDB(dist, userLat, userLon);
+              placeOrderInDB(userLat, userLon);
             }
           }
         },
         (error) => {
           logger.error('Location Error:', error);
-          setCheckoutError('We could not check your location. Allow location access, or choose pickup.');
+          setCheckoutError('We need your location with every order. Allow location access for this site and try again.');
           setIsChecking(false);
         }
       );
@@ -405,7 +402,7 @@ export default function Cart() {
   };
 
   const submitting = isChecking || isPlacingOrder;
-  const placeOrderLabel = isChecking ? 'Confirming your location…' : isPlacingOrder ? 'Placing order…' : `Place order · ₹${finalTotal.toFixed(0)}`;
+  const placeOrderLabel = isChecking ? 'Confirming your location…' : isPlacingOrder ? 'Placing order…' : !user ? 'Sign in to place order' : `Place order · ₹${finalTotal.toFixed(0)}`;
   const placeOrderDisabled = isBelowMin || isChecking || isPlacingOrder || !accepting
     || blockedItems.length > 0 || cartSync.hasPriceChanges || cartSync.hasBlocking;
   const placeOrderStatus = isChecking ? 'Confirming your location' : isPlacingOrder ? 'Placing your order' : '';
@@ -546,17 +543,15 @@ export default function Cart() {
                   <button className={orderType === 'takeaway' ? 'cart-seg-on' : ''} onClick={() => setOrderType('takeaway')} aria-pressed={orderType === 'takeaway'}>Pickup</button>
                 </div>
 
-                {orderType === 'delivery' && (
+                {user && (
                   <div className="cart-address">
-                    <span className="cart-address-label">Delivering to</span>
-                    {profile?.address ? (
-                      <div className="cart-address-row">
-                        <span className="cart-address-text">{profile.address}</span>
-                        <Link to="/profile" className="cart-address-link">Change</Link>
-                      </div>
-                    ) : (
-                      <Link to="/profile" className="cart-address-link">Set your delivery address in Profile</Link>
-                    )}
+                    <div className="cart-address-row">
+                      <span className="cart-address-label">{orderType === 'delivery' ? 'Delivering to' : 'Pickup from our Allipuram store'}</span>
+                      <Link to={profile?.phone_number ? '/profile?edit=1&next=/cart' : '/onboarding?next=/cart'} className="cart-address-link">{profile?.phone_number && profile?.address ? 'Change' : 'Add details'}</Link>
+                    </div>
+                    {profile?.full_name && <span className="cart-address-text">{profile.full_name}</span>}
+                    <span className={`cart-address-text${profile?.phone_number ? '' : ' cart-address-missing'}`}>{profile?.phone_number || 'Mobile number needed'}</span>
+                    <span className={`cart-address-text${profile?.address ? '' : ' cart-address-missing'}`}>{profile?.address || 'Address needed'}</span>
                   </div>
                 )}
 
@@ -645,7 +640,7 @@ export default function Cart() {
             <div className="cart-modal-body"><p>You're <strong>{warningModal.distance.toFixed(1)} km</strong> away. Are you sure you'd like to pick up?</p></div>
             <div className="cart-modal-foot">
               <button onClick={() => setWarningModal({ show: false, distance: 0, lat: null, lng: null })} className="cart-modal-secondary">Cancel</button>
-              <button onClick={() => placeOrderInDB(warningModal.distance, warningModal.lat, warningModal.lng)} className="cart-modal-primary">Confirm order</button>
+              <button onClick={() => placeOrderInDB(warningModal.lat, warningModal.lng)} className="cart-modal-primary">Confirm order</button>
             </div>
           </div>
         </div>
@@ -820,7 +815,8 @@ const cartBaseStyles = `
   .cart-address { margin-bottom: var(--fr-s4); display: flex; flex-direction: column; gap: var(--fr-s2); }
   .cart-address-label { font-family: var(--fr-font-sans); font-size: var(--fr-fs-eyebrow); font-weight: var(--fr-fw-medium); line-height: var(--fr-lh-snug); color: var(--fr-text-3); }
   .cart-address-row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--fr-s3); }
-  .cart-address-text { font-family: var(--fr-font-sans); font-size: var(--fr-fs-body); font-weight: var(--fr-fw-regular); line-height: var(--fr-lh-normal); color: var(--fr-text); }
+  .cart-address-text { font-family: var(--fr-font-sans); font-size: var(--fr-fs-body); font-weight: var(--fr-fw-regular); line-height: 1.45; color: var(--fr-text); }
+  .cart-address-missing { color: var(--fr-danger); font-weight: var(--fr-fw-medium); }
   .cart-address-link { font-family: var(--fr-font-sans); font-size: var(--fr-fs-control); font-weight: var(--fr-fw-medium); line-height: var(--fr-lh-control); color: var(--fr-brand); text-decoration: none; white-space: nowrap; flex-shrink: 0; }
   .cart-address-link:hover { color: var(--fr-brand-press); }
   .cart-address-link:focus-visible { outline: 2px solid var(--fr-brand); outline-offset: 2px; border-radius: var(--fr-r-control); }

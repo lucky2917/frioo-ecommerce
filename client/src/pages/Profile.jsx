@@ -4,7 +4,8 @@ import { useAuth } from '../context/auth-context';
 import { supabase } from '../lib/supabaseClient';
 import { notify } from '../lib/feedbackStore';
 import { logger } from '../utils/logger';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { validatePhoneNumber, validateAddress, validateName, formatPhoneNumber, safeInternalPath } from '../utils/validation';
 import SEO from '../components/SEO';
 import ProfileCreditsCard from '../components/profile/ProfileCreditsCard';
 
@@ -42,9 +43,12 @@ const ProfileSkeleton = () => (
 );
 
 export default function Profile() {
-  const { profile, user, loading: authLoading, signInWithGoogle, signOut } = useAuth();
+  const { profile, user, loading: authLoading, signInWithGoogle, signOut, fetchProfile } = useAuth();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const nextPath = safeInternalPath(searchParams.get('next'));
 
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(searchParams.get('edit') === '1');
   const [loading, setLoading] = useState(false);
   const [saveError, setSaveError] = useState(null);
   const { committed, commit } = useCommitFeedback();
@@ -86,20 +90,35 @@ export default function Profile() {
       return;
     }
 
+    if (!validateName(form.full_name)) {
+      setSaveError('Enter your name using at least 2 letters.');
+      return;
+    }
+    if (!validatePhoneNumber(form.phone_number)) {
+      setSaveError('Enter a 10 digit Indian mobile number starting with 6, 7, 8 or 9.');
+      return;
+    }
+    if (!validateAddress(form.address)) {
+      setSaveError('Enter your full address, at least 10 characters, so we can find you.');
+      return;
+    }
+
     setLoading(true);
     setSaveError(null);
     try {
       const updates = {
         id: user.id,
-        full_name: form.full_name,
-        phone_number: form.phone_number,
-        address: form.address,
+        full_name: form.full_name.trim(),
+        phone_number: formatPhoneNumber(form.phone_number),
+        address: form.address.trim(),
         updated_at: new Date(),
       };
       const { error } = await supabase.from('profiles').upsert(updates);
       if (error) throw error;
+      await fetchProfile(user.id);
       commit();
       setEditing(false);
+      if (nextPath) navigate(nextPath);
     } catch (error) {
       setSaveError('We could not save your changes. Check your connection and try again.');
       logger.error(error);

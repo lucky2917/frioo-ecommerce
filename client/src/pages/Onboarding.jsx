@@ -1,15 +1,17 @@
 import { useState, useEffect, useRef } from 'react';
 import Field from '../components/form/Field';
 import { fetchWithTimeout } from '../lib/http';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/auth-context';
 import { supabase } from '../lib/supabaseClient';
 import { logger } from '../utils/logger';
-import { validatePhoneNumber, validateAddress, validateName, formatPhoneNumber } from '../utils/validation';
+import { validatePhoneNumber, validateAddress, validateName, formatPhoneNumber, safeInternalPath } from '../utils/validation';
 
 export default function Onboarding() {
   const { user, profile, fetchProfile, loading } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const nextPath = safeInternalPath(searchParams.get('next')) || '/shop';
 
   const [formData, setFormData] = useState({
     full_name: '',
@@ -34,6 +36,18 @@ export default function Onboarding() {
     }
   }
 
+  const [lastProfile, setLastProfile] = useState(null);
+  if (profile !== lastProfile) {
+    setLastProfile(profile);
+    if (profile) {
+      setFormData(prev => ({
+        ...prev,
+        full_name: prev.full_name || profile.full_name || '',
+        address: prev.address || profile.address || ''
+      }));
+    }
+  }
+
   useEffect(() => {
     if (!loading && !user) {
       logger.warn('Onboarding accessed without user - redirecting to home');
@@ -43,9 +57,9 @@ export default function Onboarding() {
 
   useEffect(() => {
     if (profile?.phone_number) {
-      navigate('/shop');
+      navigate(nextPath);
     }
-  }, [profile?.phone_number, navigate]);
+  }, [profile?.phone_number, navigate, nextPath]);
 
   if (loading || !user) {
     return (
@@ -123,7 +137,7 @@ export default function Onboarding() {
       if (error) throw error;
 
       await fetchProfile(user.id);
-      navigate('/shop');
+      navigate(nextPath);
     } catch (error) {
       logger.error('Profile creation error:', error);
       if (!mountedRef.current) return;
@@ -295,10 +309,10 @@ export default function Onboarding() {
         }
 
         .detect-btn {
-          background: #f0f7ff;
-          border: 1px solid #b3d4f5;
-          color: #1565c0;
-          border-radius: var(--fr-r-card);
+          background: var(--fr-brand-tint);
+          border: 1px solid var(--fr-pear-deep);
+          color: var(--fr-brand);
+          border-radius: var(--fr-r-control);
           cursor: pointer;
           font-family: var(--fr-font-sans);
           font-size: var(--fr-fs-control);
@@ -312,19 +326,19 @@ export default function Onboarding() {
         }
 
         .detect-btn:hover {
-          background: #dbeeff;
+          background: var(--fr-pear-deep);
         }
 
         .onboarding-form-error { font-family: var(--fr-font-sans); font-size: var(--fr-fs-caption); font-weight: var(--fr-fw-regular); line-height: var(--fr-lh-normal); color: var(--fr-danger); margin: 0 0 12px; }
         .onboarding-submit {
           margin-top: 20px;
           padding: 15px;
-          background: #2F4F4F;
-          color: white;
+          background: var(--fr-brand);
+          color: var(--fr-on-brand);
           border: none;
-          border-radius: var(--fr-r-card);
+          border-radius: var(--fr-r-control);
           font-size: var(--fr-fs-control);
-          font-weight: var(--fr-fw-medium);
+          font-weight: var(--fr-fw-bold);
           line-height: var(--fr-lh-control);
           cursor: pointer;
           font-family: var(--fr-font-sans);
@@ -332,7 +346,7 @@ export default function Onboarding() {
         }
 
         .onboarding-submit:hover {
-          background: #1a2f2f;
+          background: var(--fr-brand-press);
         }
 
         @media (max-width: 600px) {

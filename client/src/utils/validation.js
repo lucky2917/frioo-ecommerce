@@ -49,6 +49,9 @@ export const formatPhoneNumber = (phone) => {
     return formatted;
 };
 
+export const safeInternalPath = (value) =>
+    typeof value === 'string' && value.startsWith('/') && !value.startsWith('//') ? value : null;
+
 export const sanitizeInput = (input) => {
     if (!input || typeof input !== 'string') return '';
 
