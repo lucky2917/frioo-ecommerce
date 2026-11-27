@@ -156,7 +156,7 @@ export default function ProductCard({ product, onAdd }) {
       )}
 
       <style>{`
-        .fr-pc { display: flex; flex-direction: column; height: 100%; background: var(--fr-surface); border: 1px solid var(--fr-line); border-radius: var(--fr-r-card); overflow: hidden; transition: box-shadow var(--fr-dur-base) var(--fr-ease-standard), border-color var(--fr-dur-base) var(--fr-ease-standard); }
+        .fr-pc { position: relative; display: flex; flex-direction: column; height: 100%; background: var(--fr-surface); border: 1px solid var(--fr-line); border-radius: var(--fr-r-card); overflow: hidden; transition: box-shadow var(--fr-dur-base) var(--fr-ease-standard), border-color var(--fr-dur-base) var(--fr-ease-standard); }
         .fr-pc:hover { border-color: var(--fr-line-strong); box-shadow: var(--fr-elev-2); }
         .fr-pc-noimg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--fr-font-sans); font-size: var(--fr-fs-caption); color: var(--fr-text-3); }
         .fr-pc-media { position: relative; display: block; aspect-ratio: 1 / 1; background: var(--fr-surface-2); overflow: hidden; }
