@@ -3,6 +3,10 @@ export const SHOP_LOCATION = {
     lng: 83.29694119604164
 };
 
+export const STORE_PHONE_DISPLAY = '+91 93470 43329';
+export const STORE_PHONE_HREF = 'tel:+919347043329';
+export const STORE_WHATSAPP_HREF = `https://wa.me/919347043329?text=${encodeURIComponent('Hi Frioo, I have a question.')}`;
+
 export const MAX_DELIVERY_RANGE_KM = 6;
 export const MAX_TAKEAWAY_RANGE_KM = 20;
 export const MIN_CART_VALUE = 199;

@@ -1,52 +1,50 @@
-import { Link } from 'react-router-dom';
-import { useReveal } from '../../hooks/useReveal';
-import { prefetchHandlers } from '../../hooks/usePrefetchRoute';
-import { loadShop } from '../../lib/routeLoaders';
-
-const PHONE_DISPLAY = '+91 93470 43329';
-const PHONE_HREF = 'tel:+919347043329';
+import { PhoneIcon, WhatsAppIcon } from '../contact/ContactIcons';
+import { STORE_PHONE_DISPLAY, STORE_PHONE_HREF, STORE_WHATSAPP_HREF } from '../../config/constants';
 
 export default function ClosingBand() {
-  const revealRef = useReveal();
-
   return (
-    <section className="fr-sec fr-closing" aria-label="Get in touch">
+    <section className="fr-sec fr-help" aria-labelledby="fr-help-title">
       <div className="fr-wrap">
-        <div className="fr-closing-panel fr-reveal" ref={revealRef}>
-          <div className="fr-closing-text">
-            <p className="fr-eyebrow">Help choosing</p>
-            <h2 className="fr-sec-title">Need help choosing?</h2>
-            <p className="fr-sec-sub">
-              Stock changes daily with the market. Call us and we will tell you what is best today.
+        <div className="fr-help-panel">
+          <div className="fr-help-text">
+            <p className="fr-help-badge">Open 24/7 for calls and WhatsApp</p>
+            <h2 className="fr-help-title" id="fr-help-title">Talk to the store, any time</h2>
+            <p className="fr-help-body">
+              Questions about an order, a product, delivery or what is fresh today? Call or WhatsApp us, day or night, and someone answers straight away.
             </p>
           </div>
-
-          <div className="fr-closing-actions">
-            <a href={PHONE_HREF} className="fr-closing-call">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
-              {PHONE_DISPLAY}
+          <div className="fr-help-actions">
+            <a href={STORE_WHATSAPP_HREF} target="_blank" rel="noopener noreferrer" className="fr-help-btn fr-help-wa">
+              <WhatsAppIcon size={22} />
+              Chat on WhatsApp
             </a>
-            <Link to="/shop" className="fr-closing-shop" {...prefetchHandlers(loadShop)}>Browse what is in today</Link>
+            <a href={STORE_PHONE_HREF} className="fr-help-btn fr-help-call">
+              <PhoneIcon size={20} />
+              Call {STORE_PHONE_DISPLAY}
+            </a>
           </div>
         </div>
       </div>
 
       <style>{`
-        .fr-closing { background: transparent; }
-        .fr-closing-panel { display: grid; grid-template-columns: 1.2fr 0.8fr; align-items: center; gap: var(--fr-s8); padding: var(--fr-s9) var(--fr-s8); background: var(--fr-brand-tint); border-radius: var(--fr-r-surface); }
-        .fr-closing-text { min-width: 0; }
-        .fr-closing-text .fr-sec-sub { margin-top: var(--fr-s3); }
-        .fr-closing-actions { display: flex; flex-direction: column; gap: var(--fr-s3); }
-        .fr-closing-call { display: inline-flex; align-items: center; justify-content: center; gap: var(--fr-s3); min-height: 52px; padding: 0 var(--fr-s6); background: var(--fr-brand); color: var(--fr-on-brand); border-radius: var(--fr-r-control); font-family: var(--fr-font-sans); font-size: var(--fr-fs-control); font-weight: var(--fr-fw-medium); line-height: var(--fr-lh-control); text-decoration: none; font-variant-numeric: tabular-nums; transition: background var(--fr-dur-quick) var(--fr-ease-standard); }
-        .fr-closing-call:hover { background: var(--fr-brand-press); }
-        .fr-closing-call:focus-visible { outline: 2px solid var(--fr-brand); outline-offset: 3px; }
-        .fr-closing-shop { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 var(--fr-s6); background: transparent; color: var(--fr-brand); border: 1px solid var(--fr-line-strong); border-radius: var(--fr-r-control); font-family: var(--fr-font-sans); font-size: var(--fr-fs-control); font-weight: var(--fr-fw-medium); line-height: var(--fr-lh-control); text-decoration: none; transition: border-color var(--fr-dur-quick) var(--fr-ease-standard), background var(--fr-dur-quick) var(--fr-ease-standard); }
-        .fr-closing-shop:hover { border-color: var(--fr-brand); background: var(--fr-surface); }
-        .fr-closing-shop:focus-visible { outline: 2px solid var(--fr-brand); outline-offset: 3px; }
+        .fr-help-panel { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: var(--fr-s7); align-items: center; padding: var(--fr-s8); background: var(--fr-leaf); color: var(--fr-on-brand); border-radius: var(--fr-r-surface); }
+        .fr-help-badge { display: inline-block; margin: 0 0 var(--fr-s4); padding: 6px 12px; background: var(--fr-mango); color: var(--fr-ink); border-radius: var(--fr-r-pill); font-family: var(--fr-font-sans); font-size: 0.8125rem; font-weight: var(--fr-fw-bold); line-height: 1.2; }
+        .fr-help-title { font-family: var(--fr-font-display); font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.75rem); font-weight: 800; line-height: 1.02; letter-spacing: -0.035em; color: #FFFFFF; margin: 0 0 var(--fr-s3); text-wrap: balance; }
+        .fr-help-body { font-family: var(--fr-font-sans); font-size: 1rem; line-height: 1.55; color: rgba(255, 255, 255, 0.86); margin: 0; max-width: 48ch; }
+        .fr-help-actions { display: flex; flex-direction: column; gap: var(--fr-s3); }
+        .fr-help-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--fr-s3); min-height: 56px; padding: 0 var(--fr-s5); border-radius: var(--fr-r-control); font-family: var(--fr-font-sans); font-size: 1rem; font-weight: var(--fr-fw-bold); text-decoration: none; font-variant-numeric: tabular-nums; transition: background var(--fr-dur-quick) var(--fr-ease-standard); }
+        .fr-help-wa { background: var(--fr-whatsapp); color: #FFFFFF; }
+        .fr-help-wa:hover { background: var(--fr-whatsapp-press); }
+        .fr-help-call { background: #FFFFFF; color: var(--fr-ink); }
+        .fr-help-call:hover { background: var(--fr-leaf-tint); }
+        .fr-help-btn:focus-visible { outline: 3px solid var(--fr-mango); outline-offset: 2px; }
 
-        @media (prefers-reduced-motion: reduce) { .fr-closing-call, .fr-closing-shop { transition: none; } }
         @media (max-width: 900px) {
-          .fr-closing-panel { grid-template-columns: 1fr; gap: var(--fr-s6); padding: var(--fr-s7) var(--fr-s5); }
+          .fr-help-panel { grid-template-columns: 1fr; gap: var(--fr-s6); padding: var(--fr-s6) var(--fr-s5); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .fr-help-btn { transition: none; }
         }
       `}</style>
     </section>

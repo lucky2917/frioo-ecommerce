@@ -4,6 +4,7 @@ import Navbar from './Navbar';
 import Footer from './Footer';
 import RouteFallback from './RouteFallback';
 import StoreNotice from './StoreNotice';
+import ContactDock from './ContactDock';
 
 export default function StorefrontLayout() {
   return (
@@ -16,6 +17,7 @@ export default function StorefrontLayout() {
         </Suspense>
       </div>
       <Footer />
+      <ContactDock />
     </>
   );
 }
