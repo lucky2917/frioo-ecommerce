@@ -109,7 +109,7 @@ export default function Contact() {
         </div>
       </div>
 
-      <style jsx>{`
+      <style>{`
         .contact-page {
           min-height: 100vh;
           padding: calc(var(--navbar-height-desktop) + var(--fr-s6)) 20px 60px;

@@ -162,7 +162,7 @@ export default function HelpFAQs() {
                 </div>
             </div>
 
-            <style jsx>{`
+            <style>{`
         .faq-page {
           min-height: 100vh;
           padding: calc(var(--navbar-height-desktop) + var(--fr-s6)) 20px 60px;

@@ -138,7 +138,7 @@ export default function OurStores() {
         </div>
       </div>
 
-      <style jsx>{`
+      <style>{`
         .stores-page {
           min-height: 100vh;
           background: linear-gradient(180deg, var(--fr-surface-2) 0%, #ffffff 50%, #f8f9fa 100%);

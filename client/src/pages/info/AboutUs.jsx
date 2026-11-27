@@ -77,7 +77,7 @@ export default function AboutUs() {
                 </div>
             </div>
 
-            <style jsx>{`
+            <style>{`
         .info-page {
           min-height: 100vh;
           padding: calc(var(--navbar-height-desktop) + var(--fr-s6)) 20px 60px;

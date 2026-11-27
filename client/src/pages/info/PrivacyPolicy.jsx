@@ -49,7 +49,7 @@ export default function PrivacyPolicy() {
         </section>
       </div>
 
-      <style jsx>{`
+      <style>{`
         .legal-page {
           min-height: 100vh;
           padding: calc(var(--navbar-height-desktop) + var(--fr-s6)) var(--fr-s5) var(--fr-s9);
