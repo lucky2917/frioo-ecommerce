@@ -7,6 +7,7 @@ const { requireAuth } = require('../middleware/auth');
 const { orderValidators } = require('../utils/validators');
 const { sendError, sendValidationError, sendSuccess } = require('../utils/responses');
 const logger = require('../utils/logger');
+const { resolveOrderContact } = require('../utils/orderContact');
 const {
     fetchStoreSettings,
     getStoreAvailability,
@@ -56,11 +57,6 @@ const haversineKm = (lat1, lon1, lat2, lon2) => {
     return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 };
 
-const sanitizeAddress = (raw) => {
-    if (!raw || typeof raw !== 'string') return null;
-    return raw.replace(/<[^>]*>/g, '').replace(/['"`;]/g, '').trim().substring(0, 500) || null;
-};
-
 const strictLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 10,
@@ -79,7 +75,8 @@ const strictLimiter = rateLimit({
  *
  *       **Server-side validations performed:**
  *       - Product prices re-fetched from DB; client total must match within ₹0.01
- *       - Delivery distance re-calculated server-side using Haversine formula; max 6 km
+ *       - Customer name, mobile number and address are read from the caller's profile and saved on the order; a missing or invalid mobile number or address is rejected (400)
+ *       - Customer location is required for every order; distance is re-calculated server-side using the Haversine formula and delivery is limited to 6 km
  *       - Stock verified at time of insert; concurrent low-stock orders are rejected (409)
  *       - Coupon validity, expiry, usage limit, and per-user reuse enforced
  *
@@ -106,8 +103,6 @@ const strictLimiter = rateLimit({
  *                     image: https://storage.example.com/tomato.jpg
  *                 total_amount: 268.2
  *                 order_type: delivery
- *                 delivery_address: Flat 4B, Gajuwaka, Visakhapatnam 530026
- *                 distance_km: 2.5
  *                 customer_lat: 17.6868
  *                 customer_lng: 83.2185
  *                 coupon_code: FRESH10
@@ -122,7 +117,6 @@ const strictLimiter = rateLimit({
  *                     variant: 1L
  *                 total_amount: 267.0
  *                 order_type: takeaway
- *                 distance_km: 1.2
  *                 customer_lat: 17.7211
  *                 customer_lng: 83.2969
  *     responses:
@@ -150,7 +144,8 @@ const strictLimiter = rateLimit({
  *           - Customer outside delivery range
  *           - Insufficient stock
  *           - Invalid/expired coupon
- *           - Missing delivery address for delivery orders
+ *           - Missing mobile number or address on the customer's profile
+ *           - Missing customer location
  *         $ref: '#/components/responses/BadRequest'
  *       401:
  *         $ref: '#/components/responses/Unauthorized'
@@ -191,8 +186,6 @@ router.post('/',
                 items,
                 total_amount,
                 order_type,
-                delivery_address,
-                distance_km,
                 customer_lat,
                 customer_lng,
                 coupon_code,
@@ -211,17 +204,32 @@ router.post('/',
                 return sendError(res, message, 409);
             }
 
-            if (order_type === 'delivery') {
-                if (!delivery_address) {
-                    return sendError(res, 'Delivery address is required for delivery orders', 400);
-                }
-                if (customer_lat == null || customer_lng == null) {
-                    return sendError(res, 'Location verification is required for delivery orders', 400);
-                }
-                const serverDistance = haversineKm(customer_lat, customer_lng, SHOP_LAT, SHOP_LNG);
-                if (serverDistance > MAX_DELIVERY_KM) {
-                    return sendError(res, `We only deliver within ${MAX_DELIVERY_KM}km. Your location is ${serverDistance.toFixed(1)}km away.`, 400);
-                }
+            const { data: profile, error: profileError } = await supabaseAdmin
+                .from('profiles')
+                .select('full_name, phone_number, address')
+                .eq('id', user_id)
+                .maybeSingle();
+
+            if (profileError) {
+                logger.error('Failed to load profile for order:', profileError);
+                return sendError(res, 'Failed to place order. Please try again.', 500);
+            }
+
+            const { contact, error: contactError } = resolveOrderContact(profile);
+            if (contactError) {
+                return sendError(res, contactError, 400);
+            }
+
+            if (customer_lat == null || customer_lng == null) {
+                return sendError(res, 'Share your location to place the order. We save it with every order so we can reach you.', 400);
+            }
+
+            const customerLat = Number(customer_lat);
+            const customerLng = Number(customer_lng);
+            const serverDistance = haversineKm(customerLat, customerLng, SHOP_LAT, SHOP_LNG);
+
+            if (order_type === 'delivery' && serverDistance > MAX_DELIVERY_KM) {
+                return sendError(res, `We only deliver within ${MAX_DELIVERY_KM}km. Your location is ${serverDistance.toFixed(1)}km away.`, 400);
             }
 
             const productIds = items.map(item => item.id);
@@ -314,7 +322,6 @@ router.post('/',
                 return sendError(res, `Minimum delivery order is ₹${MIN_DELIVERY_ORDER_VALUE}`, 400);
             }
 
-            const safeAddress = sanitizeAddress(delivery_address);
             const totalAmountPaise = toPaise(serverCalculatedTotal);
 
             const { data, error } = await supabaseAdmin
@@ -329,10 +336,12 @@ router.post('/',
                     payment_status: 'pending',
                     channel: 'online',
                     order_type,
-                    address: safeAddress,
-                    distance: distance_km || 0,
-                    customer_lat: customer_lat || null,
-                    customer_lng: customer_lng || null,
+                    customer_name: contact.customer_name,
+                    customer_phone: contact.customer_phone,
+                    address: contact.address,
+                    distance: Math.round(serverDistance * 100) / 100,
+                    customer_lat: customerLat,
+                    customer_lng: customerLng,
                     coupon_code: coupon_code || null,
                     nutrition_summary: isPlainObject(nutrition_summary) ? nutrition_summary : null,
                     discount: serverCalculatedDiscount,

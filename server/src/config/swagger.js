@@ -120,6 +120,8 @@ const definition = {
                     },
                     total_amount: { type: 'number', example: 298.0 },
                     order_type: { type: 'string', enum: ['delivery', 'takeaway'] },
+                    customer_name: { type: 'string', nullable: true, example: 'Asha Rao' },
+                    customer_phone: { type: 'string', nullable: true, example: '+919876543210' },
                     address: { type: 'string', nullable: true, example: 'Flat 4B, Gajuwaka, Visakhapatnam' },
                     distance: { type: 'number', example: 2.5 },
                     customer_lat: { type: 'number', nullable: true, example: 17.6868 },
@@ -288,7 +290,7 @@ const definition = {
             },
             CreateOrderBody: {
                 type: 'object',
-                required: ['items', 'total_amount', 'order_type'],
+                required: ['items', 'total_amount', 'order_type', 'customer_lat', 'customer_lng'],
                 properties: {
                     items: {
                         type: 'array',
@@ -298,8 +300,6 @@ const definition = {
                     },
                     total_amount: { type: 'number', minimum: 0, example: 268.2 },
                     order_type: { type: 'string', enum: ['delivery', 'takeaway'], example: 'delivery' },
-                    delivery_address: { type: 'string', nullable: true, example: 'Flat 4B, Gajuwaka, Visakhapatnam 530026' },
-                    distance_km: { type: 'number', minimum: 0, example: 2.5 },
                     customer_lat: { type: 'number', minimum: -90, maximum: 90, example: 17.6868 },
                     customer_lng: { type: 'number', minimum: -180, maximum: 180, example: 83.2185 },
                     coupon_code: { type: 'string', nullable: true, example: 'FRESH10' }
