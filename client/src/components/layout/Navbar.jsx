@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo, useSyncExternalStore } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useDialog } from '../../hooks/useDialog';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/auth-context';
@@ -18,7 +18,6 @@ import SearchBar from './nav/SearchBar';
 import UserMenu from './nav/UserMenu';
 import CartButton from './nav/CartButton';
 import CreditsButton from './nav/CreditsButton';
-import { heroStore } from '../../lib/heroStore';
 
 const MENU_ITEMS = [
   { label: 'Juices', link: '/shop?category=juices', ariaLabel: 'Shop pure juices' },
@@ -34,7 +33,6 @@ const SOCIAL_ITEMS = [
 ];
 
 export default function Navbar() {
-  const heroRevealed = useSyncExternalStore(heroStore.subscribe, heroStore.get, heroStore.get);
   const { user, signInWithGoogle, signOut } = useAuth();
   const { cartCount } = useCart();
   const [showDropdown, setShowDropdown] = useState(false);
@@ -208,11 +206,10 @@ export default function Navbar() {
         socialItems={SOCIAL_ITEMS}
         displaySocials
         displayItemNumbering
-        colors={['#C0727A', '#15150F']}
-        accentColor="#B08420"
+        colors={['#E7F2EB', '#0F6B45']}
+        accentColor="#0F6B45"
         logo="Frioo"
         logoAlt="Frioo home"
-        hidden={!heroRevealed}
         tagline={<ContextStrip activeOrder={activeOrder} onTrack={() => setShowTrackerModal(true)} compact />}
         actions={
           <>
