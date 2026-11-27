@@ -8,66 +8,52 @@ const STORY_SRCSET = '/how/market-768.jpg 768w, /how/market-1200.jpg 1200w, /how
 const STEPS = [
   { key: 'market', title: 'Before sunrise', body: 'We buy from the Vizag markets each morning, choosing by hand rather than by order sheet.' },
   { key: 'kitchen', title: 'Cut the same day', body: 'Juices are pressed and salads are cut in our Allipuram kitchen, never the night before.' },
-  { key: 'door', title: 'At your door', body: 'Packed cold and driven out within our 6 km radius, so it reaches you while it still is.' }
+  { key: 'door', title: 'At your door', body: 'Packed cold and driven out within our 6 km radius, so it reaches you while it is still fresh.' }
 ];
 
 export default function StoryBand() {
   return (
-    <section className="fr-story" aria-label="How Frioo works">
-      <div className="fr-story-media" aria-hidden="true">
-        <img src={STORY_IMAGE} srcSet={STORY_SRCSET} sizes="100vw" alt="" loading="lazy" decoding="async" />
-        <div className="fr-story-veil" />
-      </div>
-
-      <div className="fr-wrap fr-story-inner">
-        <header className="fr-story-head">
-          <p className="fr-eyebrow fr-story-eyebrow">How we work</p>
-          <h2 className="fr-story-title fr-gold-reflect">From the market to your door, the same day</h2>
-        </header>
-
-        <ol className="fr-story-steps">
-          {STEPS.map(({ key, title, body }, index) => (
-            <li className="fr-story-step" key={key}>
-              <span className="fr-story-num">{String(index + 1).padStart(2, '0')}</span>
-              <h3 className="fr-story-step-title">{title}</h3>
-              <p className="fr-story-step-body">{body}</p>
-            </li>
-          ))}
-        </ol>
-
-        <Link to="/shop" className="fr-story-cta" {...prefetchHandlers(loadShop)}>Shop today&apos;s range</Link>
+    <section className="fr-sec fr-story" aria-labelledby="fr-story-title">
+      <div className="fr-wrap fr-story-grid">
+        <img src={STORY_IMAGE} srcSet={STORY_SRCSET} sizes="(min-width: 901px) 45vw, 100vw" alt="Fresh fruit piled high at a Vizag market stall" loading="lazy" decoding="async" className="fr-story-img" />
+        <div className="fr-story-copy">
+          <h2 className="fr-sec-title" id="fr-story-title">From the market to your door, the same day</h2>
+          <ol className="fr-story-steps">
+            {STEPS.map(({ key, title, body }, index) => (
+              <li className="fr-story-step" key={key}>
+                <span className="fr-story-num" aria-hidden="true">{index + 1}</span>
+                <div>
+                  <h3 className="fr-story-step-title">{title}</h3>
+                  <p className="fr-story-step-body">{body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <Link to="/shop" className="fr-story-cta" {...prefetchHandlers(loadShop)}>Shop today&apos;s range</Link>
+        </div>
       </div>
 
       <style>{`
-        .fr-story { position: relative; display: flex; align-items: center; min-height: 100svh; padding: clamp(72px, 8vw, 104px) 0; overflow: hidden; isolation: isolate; background: #3A211E; }
-        .fr-story-media { position: absolute; inset: 0; z-index: -1; }
-        .fr-story-media img { width: 100%; height: 100%; object-fit: cover; object-position: center 42%; display: block; transform: scale(1.04); filter: blur(1px) sepia(0.5) saturate(1.25) hue-rotate(-14deg) brightness(1.04); }
-        .fr-story-veil { position: absolute; inset: 0; background: rgba(48, 25, 22, 0.66); }
-
-        .fr-story-inner { position: relative; width: 100%; }
-        .fr-story-head { max-width: 34rem; margin-bottom: clamp(36px, 4.5vw, 60px); }
-        .fr-story-eyebrow { color: var(--fr-rosegold); margin-bottom: var(--fr-s4); text-shadow: 0 1px 3px rgba(34, 14, 12, 0.82); }
-        .fr-story-title { font-family: var(--fr-font-display); font-size: var(--fr-fs-headline); font-weight: var(--fr-fw-bold); line-height: var(--fr-lh-tight); letter-spacing: var(--fr-track-headline); margin: 0; text-wrap: balance; }
-        .fr-story-title.fr-gold-reflect { background-image: linear-gradient(101deg, var(--fr-gold-2) 0%, var(--fr-gold-3) 18%, var(--fr-gold-4) 34%, var(--fr-gold-5) 46%, var(--fr-gold-4) 58%, var(--fr-gold-3) 78%, var(--fr-gold-2) 100%); filter: drop-shadow(0 2px 6px rgba(34, 14, 12, 0.78)); }
-
-        .fr-story-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 4vw, 56px); list-style: none; margin: 0 0 clamp(36px, 4.5vw, 56px); padding: 0; }
-        .fr-story-step { border-top: 1px solid rgba(246, 221, 208, 0.38); padding-top: var(--fr-s5); }
-        .fr-story-num { display: block; font-family: var(--fr-font-mono); font-size: var(--fr-fs-eyebrow); font-weight: var(--fr-fw-medium); line-height: var(--fr-lh-snug); letter-spacing: var(--fr-track-eyebrow); color: var(--fr-gold-4); margin-bottom: var(--fr-s5); text-shadow: 0 1px 3px rgba(34, 14, 12, 0.82); }
-        .fr-story-step-title { font-family: var(--fr-font-display); font-size: var(--fr-fs-title); font-weight: var(--fr-fw-bold); line-height: var(--fr-lh-snug); letter-spacing: var(--fr-track-headline); color: #FFFDF6; margin: 0 0 var(--fr-s3); text-shadow: 0 1px 5px rgba(34, 14, 12, 0.78); }
-        .fr-story-step-body { font-family: var(--fr-font-sans); font-size: var(--fr-fs-body); font-weight: var(--fr-fw-regular); line-height: var(--fr-lh-relaxed); color: rgba(255, 253, 246, 0.94); margin: 0; max-width: 30ch; text-shadow: 0 1px 4px rgba(34, 14, 12, 0.82); }
-
-        .fr-story-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 var(--fr-s7); border-radius: var(--fr-r-control); background-image: linear-gradient(150deg, var(--fr-rosegold-soft) 0%, var(--fr-rosegold) 52%, var(--fr-rosegold-deep) 100%); color: var(--fr-ink); font-family: var(--fr-font-sans); font-size: var(--fr-fs-control); font-weight: var(--fr-fw-medium); line-height: var(--fr-lh-control); text-decoration: none; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 10px 22px -14px rgba(122, 70, 54, 0.7); transition: box-shadow var(--fr-dur-quick) var(--fr-ease-standard); }
-        .fr-story-cta:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 14px 26px -14px rgba(122, 70, 54, 0.8); }
-        .fr-story-cta:focus-visible { outline: 2px solid var(--fr-rosegold-soft); outline-offset: 3px; }
-
-        @media (prefers-reduced-motion: reduce) { .fr-story-cta { transition: none; } }
+        .fr-story { background: var(--fr-surface-2); }
+        .fr-story-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr); gap: var(--fr-s9); align-items: center; }
+        .fr-story-img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--fr-r-surface); }
+        .fr-story-steps { list-style: none; margin: var(--fr-s6) 0 var(--fr-s6); padding: 0; display: flex; flex-direction: column; gap: var(--fr-s5); }
+        .fr-story-step { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--fr-s4); align-items: start; }
+        .fr-story-num { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: var(--fr-leaf); color: var(--fr-on-brand); font-family: var(--fr-font-display); font-size: 1.125rem; font-weight: 800; }
+        .fr-story-step-title { font-family: var(--fr-font-sans); font-size: 1.0625rem; font-weight: var(--fr-fw-bold); line-height: 1.3; color: var(--fr-text); margin: 6px 0 var(--fr-s1); }
+        .fr-story-step-body { font-family: var(--fr-font-sans); font-size: 0.9375rem; line-height: 1.55; color: var(--fr-text-2); margin: 0; max-width: 46ch; }
+        .fr-story-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 var(--fr-s6); background: var(--fr-brand); color: var(--fr-on-brand); border-radius: var(--fr-r-control); font-family: var(--fr-font-sans); font-size: 0.9375rem; font-weight: var(--fr-fw-bold); text-decoration: none; transition: background var(--fr-dur-quick) var(--fr-ease-standard); }
+        .fr-story-cta:hover { background: var(--fr-brand-press); }
+        .fr-story-cta:focus-visible { outline: 2px solid var(--fr-brand); outline-offset: 3px; }
 
         @media (max-width: 900px) {
-          .fr-story { min-height: 0; }
-          .fr-story-steps { grid-template-columns: minmax(0, 1fr); gap: 0; }
-          .fr-story-step { padding: var(--fr-s5) 0; }
-          .fr-story-step-body { max-width: 46ch; }
+          .fr-story-grid { grid-template-columns: 1fr; gap: var(--fr-s6); }
+          .fr-story-img { aspect-ratio: 16 / 10; }
           .fr-story-cta { width: 100%; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .fr-story-cta { transition: none; }
         }
       `}</style>
     </section>
