@@ -43,7 +43,7 @@ export default function ProductCard({ product, onAdd }) {
   const categoryOff = isCategoryUnavailable ? isCategoryUnavailable(product.category) : false;
   const blocked = stockState?.available === false || categoryOff || !accepting;
 
-  const blockedLabel = categoryOff ? 'Section unavailable' : !accepting ? 'Store closed' : 'Out of stock';
+  const blockedLabel = categoryOff ? 'Not available now' : !accepting ? 'Store closed' : 'Out of stock';
 
   let finalPrice, variantLabel;
   if (isWeightBased) {
@@ -88,20 +88,12 @@ export default function ProductCard({ product, onAdd }) {
           {signal && <span className={`fr-pc-badge fr-pc-badge--${signal.code}`}>{signal.label}</span>}
         </Link>
         <div className="fr-pc-body">
+          <Link to={`/product/${product.id}`} className="fr-pc-name">{product.title}</Link>
+          <p className="fr-pc-desc">{getProductCaption(product)}</p>
           <div className="fr-pc-price-row">
             <span className={`fr-pc-price${hasDiscount ? ' fr-pc-price-sale' : ''}`}>&#8377;{basePrice.toFixed(0)}</span>
             <span className="fr-pc-unit">{unitSuffix}</span>
             {hasDiscount && <span className="fr-pc-original">&#8377;{originalPrice}</span>}
-          </div>
-          <Link to={`/product/${product.id}`} className="fr-pc-name">{product.title}</Link>
-          <p className="fr-pc-desc">{getProductCaption(product)}</p>
-          <div className="fr-pc-meta">
-            {stockState && !stockState.available && (
-              <span className="fr-pc-stock fr-pc-stock--out">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
-                {stockState.label}
-              </span>
-            )}
           </div>
           <button className={`fr-pc-add${committed ? ' fr-pc-add-done' : ''}`} onClick={handleActionClick} aria-disabled={blocked}>
             {blocked ? blockedLabel : committed ? (
@@ -164,40 +156,42 @@ export default function ProductCard({ product, onAdd }) {
       )}
 
       <style>{`
-        .fr-pc { display: flex; flex-direction: column; background: transparent; height: 100%; }
+        .fr-pc { display: flex; flex-direction: column; height: 100%; background: var(--fr-surface); border: 1px solid var(--fr-line); border-radius: var(--fr-r-card); overflow: hidden; transition: box-shadow var(--fr-dur-base) var(--fr-ease-standard), border-color var(--fr-dur-base) var(--fr-ease-standard); }
+        .fr-pc:hover { border-color: var(--fr-line-strong); box-shadow: var(--fr-elev-2); }
         .fr-pc-noimg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--fr-font-sans); font-size: var(--fr-fs-caption); color: var(--fr-text-3); }
-        .fr-pc-media { position: relative; display: block; aspect-ratio: 1 / 1; background: var(--fr-surface); overflow: hidden; border-radius: var(--fr-r-card); }
-        .fr-pc-img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--fr-dur-base) var(--fr-ease-standard); }
-        .fr-pc:hover .fr-pc-img { transform: scale(1.02); }
-        .fr-pc-badge { position: absolute; top: var(--fr-s3); left: var(--fr-s3); background: var(--fr-warm); color: var(--fr-on-brand); font-family: var(--fr-font-sans); font-size: var(--fr-fs-label); font-weight: var(--fr-fw-medium); line-height: var(--fr-lh-snug); letter-spacing: 0.04em; text-transform: uppercase; padding: 4px 9px; border-radius: var(--fr-r-control); }
-        .fr-pc-badge--new { background: var(--fr-brand); }
-        .fr-pc-badge--pick { background: var(--fr-info); }
-        .fr-pc-body { display: flex; flex-direction: column; gap: var(--fr-s2); padding: var(--fr-s4) 0 0; flex: 1; }
-        .fr-pc-name { font-family: var(--fr-font-hero); font-style: italic; font-size: 1.3125rem; font-weight: 400; letter-spacing: -0.004em; color: var(--fr-text); text-decoration: none; line-height: 1.24; text-wrap: pretty; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .fr-pc-media { position: relative; display: block; aspect-ratio: 1 / 1; background: var(--fr-surface-2); overflow: hidden; }
+        .fr-pc-img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--fr-dur-expressive) var(--fr-ease-settle); }
+        .fr-pc:hover .fr-pc-img { transform: scale(1.04); }
+        .fr-pc-badge { position: absolute; top: var(--fr-s2); left: var(--fr-s2); background: var(--fr-mango); color: var(--fr-ink); font-family: var(--fr-font-sans); font-size: var(--fr-fs-label); font-weight: var(--fr-fw-bold); line-height: 1; padding: 6px 10px; border-radius: var(--fr-r-pill); }
+        .fr-pc-badge--new { background: var(--fr-leaf); color: var(--fr-on-brand); }
+        .fr-pc-badge--pick { background: var(--fr-surface); color: var(--fr-leaf); }
+        .fr-pc-body { display: flex; flex-direction: column; gap: 6px; padding: var(--fr-s3) var(--fr-s3) var(--fr-s3); flex: 1; }
+        .fr-pc-name { font-family: var(--fr-font-sans); font-size: 1rem; font-weight: var(--fr-fw-medium); color: var(--fr-text); text-decoration: none; line-height: 1.3; text-wrap: pretty; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; }
         .fr-pc-name:hover { color: var(--fr-brand); }
-        .fr-pc-name:focus-visible { outline: 2px solid var(--fr-brand); outline-offset: 2px; border-radius: var(--fr-r-control); }
-        .fr-pc-desc { font-family: var(--fr-font-sans); font-size: var(--fr-fs-caption); font-weight: var(--fr-fw-regular); line-height: var(--fr-lh-normal); color: var(--fr-text-3); margin: 0; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
-        .fr-pc-meta { display: flex; align-items: center; gap: var(--fr-s3); flex-wrap: wrap; min-height: 0; }
-        .fr-pc-price-row { display: flex; align-items: baseline; gap: var(--fr-s2); }
-        .fr-pc-price { font-family: var(--fr-font-numeric); font-size: 1.375rem; font-weight: 700; line-height: 1.16; letter-spacing: -0.028em; color: var(--fr-text); font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1, 'lnum' 1; }
+        .fr-pc-name:focus-visible { outline: 2px solid var(--fr-brand); outline-offset: 2px; border-radius: 4px; }
+        .fr-pc-desc { font-family: var(--fr-font-sans); font-size: 0.8125rem; font-weight: var(--fr-fw-regular); line-height: 1.4; color: var(--fr-text-3); margin: 0; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+        .fr-pc-price-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 6px; margin: 2px 0 var(--fr-s2); }
+        .fr-pc-price { font-family: var(--fr-font-numeric); font-size: 1.125rem; font-weight: var(--fr-fw-bold); line-height: 1.2; color: var(--fr-text); font-variant-numeric: tabular-nums; }
         .fr-pc-price-sale { color: var(--fr-warm); }
-        .fr-pc-unit { font-family: var(--fr-font-sans); font-size: var(--fr-fs-caption); font-weight: var(--fr-fw-regular); letter-spacing: 0.002em; color: var(--fr-text-3); }
-        .fr-pc-original { font-family: var(--fr-font-numeric); font-size: var(--fr-fs-caption); font-weight: 500; color: var(--fr-text-3); text-decoration: line-through; text-decoration-thickness: 1px; font-variant-numeric: tabular-nums; }
-        .fr-pc-stock { display: inline-flex; align-items: center; gap: 4px; font-family: var(--fr-font-sans); font-size: var(--fr-fs-label); font-weight: var(--fr-fw-medium); line-height: var(--fr-lh-snug); }
-        .fr-pc-stock--in { color: var(--fr-success); }
-        .fr-pc-stock--out { color: var(--fr-text-3); }
-        .fr-pc-add[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
-        .fr-pc-add { margin-top: auto; min-height: 52px; background: var(--fr-brand); color: var(--fr-on-brand); border: none; border-radius: var(--fr-r-control); font-family: var(--fr-font-sans); font-size: var(--fr-fs-control); font-weight: var(--fr-fw-bold); line-height: var(--fr-lh-control); cursor: pointer; transition: background var(--fr-dur-quick) var(--fr-ease-standard); }
-        .fr-pc-add { display: inline-flex; align-items: center; justify-content: center; gap: var(--fr-s2); }
+        .fr-pc-unit { font-family: var(--fr-font-sans); font-size: 0.8125rem; font-weight: var(--fr-fw-regular); color: var(--fr-text-3); }
+        .fr-pc-original { font-family: var(--fr-font-numeric); font-size: 0.8125rem; color: var(--fr-text-3); text-decoration: line-through; font-variant-numeric: tabular-nums; }
+        .fr-pc-add { margin-top: auto; display: inline-flex; align-items: center; justify-content: center; gap: var(--fr-s2); min-height: 44px; padding: 0 var(--fr-s3); background: var(--fr-brand); color: var(--fr-on-brand); border: none; border-radius: var(--fr-r-control); font-family: var(--fr-font-sans); font-size: 0.9375rem; font-weight: var(--fr-fw-bold); line-height: 1.1; cursor: pointer; transition: background var(--fr-dur-quick) var(--fr-ease-standard); }
         .fr-pc-add:hover { background: var(--fr-brand-press); }
         .fr-pc-add:focus-visible { outline: 2px solid var(--fr-brand); outline-offset: 2px; }
         .fr-pc-add-done { background: var(--fr-success); }
-        .fr-pc-add:focus-visible { outline: 2px solid var(--fr-brand); outline-offset: 2px; }
+        .fr-pc-add[aria-disabled="true"] { background: var(--fr-surface-2); color: var(--fr-text-3); font-weight: var(--fr-fw-medium); cursor: not-allowed; }
+        .fr-pc-add[aria-disabled="true"]:hover { background: var(--fr-surface-2); }
+
+        @media (min-width: 1024px) {
+          .fr-pc-body { padding: var(--fr-s4); gap: var(--fr-s2); }
+          .fr-pc-name { font-size: 1.0625rem; }
+          .fr-pc-price { font-size: 1.25rem; }
+        }
 
         .fr-pc-scrim { position: fixed; inset: 0; z-index: var(--fr-z-modal); background: var(--fr-scrim); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: var(--fr-s5); }
         .fr-pc-sheet { width: 100%; min-width: 0; max-width: 440px; background: var(--fr-surface); border-radius: var(--fr-r-surface); box-shadow: var(--fr-elev-3); overflow: hidden; }
         .fr-pc-sheet-head { display: flex; align-items: center; justify-content: space-between; padding: var(--fr-s4) var(--fr-s5); border-bottom: 1px solid var(--fr-line); }
-        .fr-pc-sheet-title { font-family: var(--fr-font-hero); font-style: italic; font-size: 1.625rem; font-weight: 400; letter-spacing: -0.006em; line-height: 1.2; color: var(--fr-text); margin: 0; }
+        .fr-pc-sheet-title { font-family: var(--fr-font-display); font-size: 1.375rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; color: var(--fr-text); margin: 0; }
         .fr-pc-sheet-close { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; background: none; border: none; color: var(--fr-text-2); cursor: pointer; border-radius: var(--fr-r-control); }
         .fr-pc-sheet-close:hover { background: var(--fr-surface-2); }
         .fr-pc-sheet-close:focus-visible { outline: 2px solid var(--fr-brand); outline-offset: 2px; }

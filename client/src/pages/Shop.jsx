@@ -284,18 +284,19 @@ export default function Shop() {
       )}
 
       <style>{`
-        .shop-page { min-height: 100vh; padding-top: var(--navbar-height-mobile); background-color: var(--fr-pear-soft); background-image: radial-gradient(120% 80% at 12% 0%, #FFFFFF 0%, rgba(255, 255, 255, 0) 58%), linear-gradient(168deg, var(--fr-pear-soft) 0%, var(--fr-pear) 46%, var(--fr-pear-deep) 100%); background-attachment: fixed; }
+        .shop-page { min-height: 100vh; padding-top: var(--navbar-height-mobile); }
         @media (min-width: 901px) { .shop-page { padding-top: var(--navbar-height-desktop); } }
         .shop-main { max-width: var(--fr-container); margin: 0 auto; padding: var(--fr-s7) var(--fr-s7) var(--fr-s9); }
         .shop-head { margin-bottom: var(--fr-s6); }
-        .shop-eyebrow { font-family: var(--fr-font-mono); font-size: var(--fr-fs-eyebrow); font-weight: var(--fr-fw-medium); line-height: var(--fr-lh-snug); letter-spacing: var(--fr-track-eyebrow); text-transform: uppercase; color: var(--fr-brand); margin: 0 0 var(--fr-s2); }
-        .shop-title { font-family: var(--fr-font-display); font-size: var(--fr-fs-headline); font-weight: var(--fr-fw-bold); line-height: var(--fr-lh-tight); letter-spacing: var(--fr-track-headline); color: var(--fr-text); margin: 0 0 var(--fr-s2); }
+        .shop-eyebrow { font-family: var(--fr-font-sans); font-size: var(--fr-fs-caption); font-weight: var(--fr-fw-medium); line-height: var(--fr-lh-snug); color: var(--fr-brand); margin: 0 0 var(--fr-s1); }
+        .shop-title { font-family: var(--fr-font-display); font-size: clamp(1.875rem, 1.3rem + 2.4vw, 2.75rem); font-weight: 700; line-height: 1.05; letter-spacing: var(--fr-track-headline); color: var(--fr-text); margin: 0 0 var(--fr-s2); }
         .shop-sub { font-family: var(--fr-font-sans); font-size: var(--fr-fs-body); font-weight: var(--fr-fw-regular); line-height: var(--fr-lh-normal); color: var(--fr-text-2); margin: 0; }
 
         .shop-pills { display: flex; gap: var(--fr-s2); overflow-x: auto; padding-bottom: var(--fr-s2); margin-bottom: var(--fr-s5); scrollbar-width: none; }
         .shop-pills::-webkit-scrollbar { display: none; }
         .shop-pill { flex-shrink: 0; min-height: 44px; padding: 0 var(--fr-s4); background: var(--fr-surface); border: 1px solid var(--fr-line-strong); border-radius: var(--fr-r-pill); font-family: var(--fr-font-sans); font-size: var(--fr-fs-control); font-weight: var(--fr-fw-medium); line-height: var(--fr-lh-control); color: var(--fr-text-2); cursor: pointer; white-space: nowrap; }
-        .shop-pill-on { background: var(--fr-brand); border-color: var(--fr-brand); color: var(--fr-on-brand); }
+        .shop-pill:hover { border-color: var(--fr-brand); color: var(--fr-brand); }
+        .shop-pill-on, .shop-pill-on:hover { background: var(--fr-brand); border-color: var(--fr-brand); color: var(--fr-on-brand); }
 
         .shop-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: var(--fr-s8); align-items: start; }
         .shop-rail { position: sticky; top: calc(var(--navbar-height-desktop) + var(--fr-s5)); }
@@ -318,7 +319,8 @@ export default function Shop() {
         .shop-sort-select { height: 44px; padding: 0 var(--fr-s3); background: var(--fr-surface); border: 1px solid var(--fr-line-strong); border-radius: var(--fr-r-control); font-family: var(--fr-font-sans); font-size: var(--fr-fs-control); font-weight: var(--fr-fw-medium); line-height: var(--fr-lh-control); color: var(--fr-text); cursor: pointer; }
         .shop-sort-select:focus-visible { outline: 2px solid var(--fr-brand); outline-offset: 2px; }
 
-        .shop-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--fr-s5); }
+        .shop-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--fr-s5); }
+        @media (min-width: 1200px) { .shop-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
         .shop-loadmore { display: flex; flex-direction: column; align-items: center; gap: var(--fr-s3); padding: var(--fr-s8) 0 0; }
         .shop-loadmore-btn { min-height: 48px; padding: 0 var(--fr-s7); background: var(--fr-surface); border: 1px solid var(--fr-line-strong); border-radius: var(--fr-r-control); font-family: var(--fr-font-sans); font-size: var(--fr-fs-control); font-weight: var(--fr-fw-medium); line-height: var(--fr-lh-control); color: var(--fr-text); cursor: pointer; transition: border-color var(--fr-dur-quick) var(--fr-ease-standard), color var(--fr-dur-quick) var(--fr-ease-standard); }
@@ -331,7 +333,7 @@ export default function Shop() {
         .shop-empty-sub { color: var(--fr-text-2); margin: 0 0 var(--fr-s3); }
         .shop-empty-actions { display: flex; gap: var(--fr-s3); }
         .shop-empty-btn { min-height: 44px; padding: 0 var(--fr-s5); background: var(--fr-brand); color: var(--fr-on-brand); border: none; border-radius: var(--fr-r-control); font-family: var(--fr-font-sans); font-size: var(--fr-fs-control); font-weight: var(--fr-fw-medium); line-height: var(--fr-lh-control); cursor: pointer; }
-        .shop-empty-btn:hover { background: var(--fr-brand-press); } }
+        .shop-empty-btn:hover { background: var(--fr-brand-press); }
 
         .shop-sheet-scrim { position: fixed; inset: 0; z-index: var(--fr-z-sheet); background: var(--fr-scrim); display: flex; align-items: flex-end; }
         .shop-sheet { width: 100%; max-height: 82vh; display: flex; flex-direction: column; background: var(--fr-surface); border-radius: var(--fr-r-surface) var(--fr-r-surface) 0 0; box-shadow: var(--fr-elev-3); padding-bottom: env(safe-area-inset-bottom); }
@@ -351,11 +353,10 @@ export default function Shop() {
         @media (max-width: 900px) {
           .shop-main { padding: var(--fr-s5) var(--fr-s4) var(--fr-s8); }
           .shop-layout { grid-template-columns: 1fr; gap: 0; }
-          .shop-grid { grid-template-columns: repeat(2, 1fr); gap: var(--fr-s4); }
+          .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--fr-s3); }
           .fr-only-mobile { display: flex; }
           .fr-only-desktop { display: none; }
         }
-        @media (max-width: 400px) { .shop-grid { grid-template-columns: repeat(2, 1fr); } }
 
         @media (prefers-reduced-motion: reduce) {
           .shop-loadmore-btn, .shop-filter-btn { transition: none; }

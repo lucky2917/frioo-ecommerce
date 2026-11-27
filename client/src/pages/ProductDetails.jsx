@@ -166,7 +166,7 @@ export default function ProductDetails() {
   const soldOut = stockState?.available === false;
   const sectionOff = isCategoryUnavailable ? isCategoryUnavailable(product.category) : false;
   const blocked = soldOut || sectionOff || !accepting;
-  const blockedLabel = sectionOff ? 'Section unavailable' : !accepting ? 'Store closed' : 'Out of stock';
+  const blockedLabel = sectionOff ? 'Not available now' : !accepting ? 'Store closed' : 'Out of stock';
 
   const nutrition = product.nutrition || {};
   const nutritionItems = [
