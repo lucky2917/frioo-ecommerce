@@ -402,7 +402,7 @@ export default function Cart() {
   };
 
   const submitting = isChecking || isPlacingOrder;
-  const placeOrderLabel = isChecking ? 'Confirming your location…' : isPlacingOrder ? 'Placing order…' : !user ? 'Sign in to place order' : `Place order · ₹${finalTotal.toFixed(0)}`;
+  const placeOrderLabel = isChecking ? 'Confirming your location…' : isPlacingOrder ? 'Placing order…' : !user && accepting ? 'Sign in to place order' : `Place order · ₹${finalTotal.toFixed(0)}`;
   const placeOrderDisabled = isBelowMin || isChecking || isPlacingOrder || !accepting
     || blockedItems.length > 0 || cartSync.hasPriceChanges || cartSync.hasBlocking;
   const placeOrderStatus = isChecking ? 'Confirming your location' : isPlacingOrder ? 'Placing your order' : '';
