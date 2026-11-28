@@ -5,6 +5,7 @@ const { welcomeEmail, orderEmail } = require('../emails/templates');
 
 const SEND_TIMEOUT_MS = 6000;
 const WELCOME_WINDOW_MS = 24 * 60 * 60 * 1000;
+const WELCOME_COUPON_CODE = 'FIRST15';
 
 const ORDER_STATUS_EMAILS = {
     ready: 'ready',
@@ -97,6 +98,19 @@ const sendOrderStatusEmail = (status, order) => {
     return sendOrderEmail(kind, order);
 };
 
+const loadWelcomeOffer = async () => {
+    const { data, error } = await supabaseAdmin
+        .from('coupons')
+        .select('code, discount_type, value, min_order_value, is_active, expires_at')
+        .eq('code', WELCOME_COUPON_CODE)
+        .maybeSingle();
+    if (error) throw error;
+    if (!data?.is_active) return null;
+    if (data.expires_at && new Date(data.expires_at) <= new Date()) return null;
+    const label = data.discount_type === 'percentage' ? `${Number(data.value)}% off` : `₹${Number(data.value)} off`;
+    return { code: data.code, label, minOrder: Number(data.min_order_value || 0) };
+};
+
 const isNewAccount = (user) => Date.now() - new Date(user.created_at).getTime() < WELCOME_WINDOW_MS;
 
 const setWelcomeSentAt = (user, sentAt) => supabaseAdmin.auth.admin.updateUserById(user.id, {
@@ -108,11 +122,11 @@ const sendWelcomeEmail = async (user) => {
     if (!isNewAccount(user)) return { sent: false, reason: 'existing-account' };
     if (!user.email) return { sent: false, reason: 'no-recipient' };
 
-    const fullName = await loadProfileName(user.id);
+    const [fullName, offer] = await Promise.all([loadProfileName(user.id), loadWelcomeOffer()]);
     const { error: claimError } = await setWelcomeSentAt(user, new Date().toISOString());
     if (claimError) throw claimError;
 
-    const result = await sendEmail({ to: user.email, ...welcomeEmail({ name: fullName || user.user_metadata?.full_name }) });
+    const result = await sendEmail({ to: user.email, ...welcomeEmail({ name: fullName || user.user_metadata?.full_name, offer }) });
     if (!result.sent) {
         const { error } = await setWelcomeSentAt(user, null);
         if (error) logger.warn('Could not release welcome email claim', { userId: user.id, error: error.message });

@@ -22,7 +22,6 @@ const {
     renderLayout
 } = require('./layout');
 
-const COUPON_CODE = 'FRESH10';
 
 const CATEGORY_TILES = [
     { slug: 'fruits', label: 'Fruits', note: 'Picked by hand each morning' },
@@ -64,21 +63,29 @@ const categoryGrid = () => {
 </td></tr>`;
 };
 
-const offerBlock = () => `
+const offerLines = ({ code, label, minOrder }) => ({
+    headline: `Your first order is ${label}`,
+    terms: minOrder > 0 ? `on orders above ${formatRupees(minOrder)}` : 'on any order'
+});
+
+const offerBlock = (offer) => {
+    const { headline, terms } = offerLines(offer);
+    return `
 <tr><td class="fr-pad" style="padding:0 24px;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${COLORS.mangoTint};border-radius:22px;">
     <tr>
       <td class="fr-stack" width="150" align="center" valign="middle" style="padding:20px 0 20px 18px;">
-        <img class="fr-float" src="${asset('welcome-sticker.gif')}" width="130" height="130" alt="10% off your first order" style="display:block;width:130px;height:130px;" />
+        <img class="fr-float" src="${asset('welcome-sticker.gif')}" width="130" height="130" alt="${escapeHtml(headline)}" style="display:block;width:130px;height:130px;" />
       </td>
       <td class="fr-stack" valign="middle" style="padding:22px 24px 22px 14px;">
-        <h2 style="margin:0 0 6px;font-family:${HEADING_FONT};font-size:24px;line-height:27px;font-weight:800;letter-spacing:-0.03em;color:${COLORS.ink};">Your first order is 10% off</h2>
-        <p style="margin:0 0 14px;font-family:${BODY_FONT};font-size:15px;line-height:23px;color:${COLORS.text2};">Use <strong style="color:${COLORS.leaf};letter-spacing:0.04em;">${COUPON_CODE}</strong> at checkout. No minimum order value.</p>
-        ${button(`${SITE_URL}/shop`, `Shop with ${COUPON_CODE}`, { tone: 'ink' })}
+        <h2 style="margin:0 0 6px;font-family:${HEADING_FONT};font-size:24px;line-height:27px;font-weight:800;letter-spacing:-0.03em;color:${COLORS.ink};">${escapeHtml(headline)}</h2>
+        <p style="margin:0 0 14px;font-family:${BODY_FONT};font-size:15px;line-height:23px;color:${COLORS.text2};">Use <strong style="color:${COLORS.leaf};letter-spacing:0.04em;">${escapeHtml(offer.code)}</strong> at checkout, ${escapeHtml(terms)}.</p>
+        ${button(`${SITE_URL}/shop`, `Shop with ${escapeHtml(offer.code)}`, { tone: 'ink' })}
       </td>
     </tr>
   </table>
 </td></tr>`;
+};
 
 const stepsBlock = () => `
 <tr><td class="fr-pad" style="padding:0 40px;">
@@ -97,7 +104,9 @@ const stepsBlock = () => `
   </table>
 </td></tr>`;
 
-const welcomeEmail = ({ name }) => {
+const welcomeEmail = ({ name, offer = null }) => {
+    const offerCopy = offer ? offerLines(offer) : null;
+    const offerText = offerCopy ? `${offerCopy.headline}. Use ${offer.code} at checkout, ${offerCopy.terms}.` : null;
     const first = escapeHtml(firstName(name));
     const subject = `Welcome to Frioo, ${firstName(name)}`;
     const rows = [
@@ -110,8 +119,7 @@ const welcomeEmail = ({ name }) => {
         spacer(22),
         buttonRow(button(`${SITE_URL}/shop`, 'Start shopping'), button(`${SITE_URL}/shop?category=deals`, "See today's deals", { tone: 'quiet' })),
         spacer(26),
-        offerBlock(),
-        spacer(34),
+        ...(offer ? [offerBlock(offer), spacer(34)] : [spacer(8)]),
         `<tr><td class="fr-pad" style="padding:0 40px 16px;"><h2 style="margin:0;font-family:${HEADING_FONT};font-size:24px;line-height:27px;font-weight:800;letter-spacing:-0.03em;color:${COLORS.ink};">Pick something fresh</h2></td></tr>`,
         categoryGrid(),
         spacer(22),
@@ -121,7 +129,7 @@ const welcomeEmail = ({ name }) => {
     ];
     const html = renderLayout({
         title: subject,
-        preheader: `Fresh fruit, juices and salads from our Allipuram kitchen. Your first order is 10% off with ${COUPON_CODE}.`,
+        preheader: ['Fresh fruit, juices and salads from our Allipuram kitchen.', offerText].filter(Boolean).join(' '),
         topDecoration: `<tr><td style="padding:0;line-height:0;font-size:0;"><img src="${asset('confetti.gif')}" width="600" alt="" style="display:block;width:100%;max-width:600px;height:auto;" /></td></tr>`,
         rows,
         footerReason: 'You are getting this because you created a Frioo account at frioo.in.'
@@ -131,7 +139,7 @@ const welcomeEmail = ({ name }) => {
         '',
         'Thanks for joining. Every morning we pick fruit at the Vizag markets, then press it, blend it and cut it in our Allipuram kitchen so it reaches you the same day.',
         '',
-        `Your first order is 10% off. Use ${COUPON_CODE} at checkout, no minimum order value.`,
+        ...(offerText ? [offerText] : []),
         `Start shopping: ${SITE_URL}/shop`,
         textFooter()
     ].join('\n');
