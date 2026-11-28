@@ -57,15 +57,24 @@ const sendEmail = async ({ to, subject, html, text }) => {
     return { sent: true, messageId: result.MessageId };
 };
 
-const loadRecipient = async (userId) => {
-    if (!userId) return null;
+const loadProfileName = async (userId) => {
     const { data, error } = await supabaseAdmin
         .from('profiles')
-        .select('email, full_name, phone_number')
+        .select('full_name')
         .eq('id', userId)
         .maybeSingle();
     if (error) throw error;
-    return data;
+    return data?.full_name || null;
+};
+
+const loadRecipient = async (userId) => {
+    if (!userId) return null;
+    const [{ data: authData, error: authError }, fullName] = await Promise.all([
+        supabaseAdmin.auth.admin.getUserById(userId),
+        loadProfileName(userId)
+    ]);
+    if (authError) throw authError;
+    return { email: authData.user?.email || null, full_name: fullName };
 };
 
 const sendOrderEmail = async (kind, order) => {
@@ -90,22 +99,31 @@ const sendOrderStatusEmail = (status, order) => {
 
 const isNewAccount = (user) => Date.now() - new Date(user.created_at).getTime() < WELCOME_WINDOW_MS;
 
+const setWelcomeSentAt = (user, sentAt) => supabaseAdmin.auth.admin.updateUserById(user.id, {
+    app_metadata: { ...user.app_metadata, welcome_email_sent_at: sentAt }
+});
+
 const sendWelcomeEmail = async (user) => {
     if (user.app_metadata?.welcome_email_sent_at) return { sent: false, reason: 'already-sent' };
     if (!isNewAccount(user)) return { sent: false, reason: 'existing-account' };
+    if (!user.email) return { sent: false, reason: 'no-recipient' };
 
-    const recipient = await loadRecipient(user.id);
-    const to = recipient?.email || user.email;
-    const result = await sendEmail({ to, ...welcomeEmail({ name: recipient?.full_name || user.user_metadata?.full_name }) });
-    if (!result.sent) return result;
+    const { error: claimError } = await setWelcomeSentAt(user, new Date().toISOString());
+    if (claimError) throw claimError;
 
-    const { error } = await supabaseAdmin.auth.admin.updateUserById(user.id, {
-        app_metadata: { ...user.app_metadata, welcome_email_sent_at: new Date().toISOString() }
-    });
-    if (error) logger.warn('Could not record welcome email', { userId: user.id, error: error.message });
-
-    logger.info('Welcome email sent', { userId: user.id, messageId: result.messageId });
-    return result;
+    let sent = false;
+    try {
+        const fullName = await loadProfileName(user.id);
+        const result = await sendEmail({ to: user.email, ...welcomeEmail({ name: fullName || user.user_metadata?.full_name }) });
+        sent = result.sent;
+        if (sent) logger.info('Welcome email sent', { userId: user.id, messageId: result.messageId });
+        return result;
+    } finally {
+        if (!sent) {
+            const { error } = await setWelcomeSentAt(user, null);
+            if (error) logger.warn('Could not release welcome email claim', { userId: user.id, error: error.message });
+        }
+    }
 };
 
 module.exports = { sendEmail, sendOrderEmail, sendOrderStatusEmail, sendWelcomeEmail };
