@@ -7,6 +7,11 @@ const DROPPED_CONNECTION = /^(Failed to fetch|Load failed|NetworkError when atte
 const isDroppedConnection = (value) =>
     value?.name === 'AbortError' || (value?.name === 'TypeError' && DROPPED_CONNECTION.test(value.message || ''));
 
+const onlyDroppedConnections = (args) => {
+    const errors = args.filter((arg) => arg instanceof Error || typeof arg?.name === 'string');
+    return errors.length > 0 && errors.every(isDroppedConnection);
+};
+
 export const logger = {
     info: (message, ...args) => {
         if (isDev) {
@@ -25,7 +30,7 @@ export const logger = {
             console.error(message, ...args);
         }
         if (!import.meta.env.PROD) return;
-        if (args.some(isDroppedConnection)) {
+        if (onlyDroppedConnections(args)) {
             Sentry.addBreadcrumb({ category: 'network', level: 'warning', message });
             return;
         }
