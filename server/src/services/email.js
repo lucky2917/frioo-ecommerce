@@ -108,22 +108,19 @@ const sendWelcomeEmail = async (user) => {
     if (!isNewAccount(user)) return { sent: false, reason: 'existing-account' };
     if (!user.email) return { sent: false, reason: 'no-recipient' };
 
+    const fullName = await loadProfileName(user.id);
     const { error: claimError } = await setWelcomeSentAt(user, new Date().toISOString());
     if (claimError) throw claimError;
 
-    let sent = false;
-    try {
-        const fullName = await loadProfileName(user.id);
-        const result = await sendEmail({ to: user.email, ...welcomeEmail({ name: fullName || user.user_metadata?.full_name }) });
-        sent = result.sent;
-        if (sent) logger.info('Welcome email sent', { userId: user.id, messageId: result.messageId });
+    const result = await sendEmail({ to: user.email, ...welcomeEmail({ name: fullName || user.user_metadata?.full_name }) });
+    if (!result.sent) {
+        const { error } = await setWelcomeSentAt(user, null);
+        if (error) logger.warn('Could not release welcome email claim', { userId: user.id, error: error.message });
         return result;
-    } finally {
-        if (!sent) {
-            const { error } = await setWelcomeSentAt(user, null);
-            if (error) logger.warn('Could not release welcome email claim', { userId: user.id, error: error.message });
-        }
     }
+
+    logger.info('Welcome email sent', { userId: user.id, messageId: result.messageId });
+    return result;
 };
 
 module.exports = { sendEmail, sendOrderEmail, sendOrderStatusEmail, sendWelcomeEmail };
