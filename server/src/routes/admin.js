@@ -10,17 +10,17 @@ const { discardReplacedImages } = require('../services/productImages');
 const metrics = require('../services/metrics');
 const { getBuildInfo } = require('../config/version');
 const logger = require('../utils/logger');
+const { sendOrderStatusEmail } = require('../services/email');
 
 router.use(requireAdmin);
 
-const ALLOWED_STATUS_TRANSITIONS = {
-    'pending':           ['confirmed', 'cancelled'],
-    'confirmed':         ['preparing', 'cancelled'],
-    'preparing':         ['ready', 'cancelled'],
-    'ready':             ['out-for-delivery', 'cancelled'],
-    'out-for-delivery':  ['delivered', 'cancelled'],
-    'delivered':         [],
-    'cancelled':         []
+const ORDER_STATUS_FLOW = ['pending', 'confirmed', 'preparing', 'ready', 'out-for-delivery', 'delivered'];
+const FINAL_ORDER_STATUSES = ['delivered', 'cancelled'];
+
+const canTransitionOrder = (from, to) => {
+    if (from === to || FINAL_ORDER_STATUSES.includes(from)) return false;
+    if (to === 'cancelled') return true;
+    return ORDER_STATUS_FLOW.indexOf(to) > ORDER_STATUS_FLOW.indexOf(from);
 };
 
 /**
@@ -134,17 +134,11 @@ router.get('/orders', async (req, res) => {
  *   patch:
  *     summary: Update order status
  *     description: |
- *       Transitions an order to a new status. Only valid state-machine transitions are accepted:
+ *       Moves an order forward along pending, confirmed, preparing, ready, out-for-delivery, delivered.
+ *       Steps may be skipped (a pickup goes from ready straight to delivered). Any open order can be
+ *       cancelled. Delivered and cancelled orders are final, and an order never moves backwards.
  *
- *       | Current status    | Allowed transitions                    |
- *       |-------------------|----------------------------------------|
- *       | pending           | confirmed, cancelled                   |
- *       | confirmed         | preparing, cancelled                   |
- *       | preparing         | ready, cancelled                       |
- *       | ready             | out-for-delivery, cancelled            |
- *       | out-for-delivery  | delivered, cancelled                   |
- *       | delivered         | (terminal — no further transitions)    |
- *       | cancelled         | (terminal — no further transitions)    |
+ *       Customers are emailed when an order becomes ready, delivered or cancelled.
  *
  *       Admin only.
  *     tags: [Admin — Orders]
@@ -230,8 +224,7 @@ router.patch('/orders/:orderId',
                 return sendError(res, 'Order not found', 404);
             }
 
-            const allowed = ALLOWED_STATUS_TRANSITIONS[existing.status] || [];
-            if (!allowed.includes(newStatus)) {
+            if (!canTransitionOrder(existing.status, newStatus)) {
                 return sendError(
                     res,
                     `Cannot transition order from "${existing.status}" to "${newStatus}"`,
@@ -276,6 +269,7 @@ router.patch('/orders/:orderId',
             }
 
             logger.info(`Admin ${req.user.id} transitioned order ${orderId}: ${existing.status} → ${newStatus}`);
+            await sendOrderStatusEmail(newStatus, data);
             return sendSuccess(res, { order: data });
         } catch (err) {
             logger.error('Order update error:', err);

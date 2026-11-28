@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { supabase } from '../../lib/supabaseClient';
+import { fetchWithTimeout } from '../../lib/http';
+import { API_BASE_URL } from '../../config/constants';
 import { logger } from '../../utils/logger';
 import { notify } from '../../lib/feedbackStore';
 import { formatOrderAmount, getStatusPresentation } from '../../utils/orderStatus';
@@ -85,14 +87,21 @@ export default function AdminOrders() {
 
         setOrders(prev => prev.map(o => o.id === id ? { ...o, status: newStatus } : o));
 
-        const { error } = await supabase
-            .from('orders')
-            .update({ status: newStatus })
-            .eq('id', id);
-
-        if (error) {
+        try {
+            const { data: { session } } = await supabase.auth.getSession();
+            const res = await fetchWithTimeout(`${API_BASE_URL}/api/admin/orders/${id}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session?.access_token || ''}` },
+                body: JSON.stringify({ status: newStatus })
+            });
+            if (!res.ok) {
+                const body = await res.json().catch(() => null);
+                throw new Error(body?.error?.message || 'Failed to update status');
+            }
+        } catch (err) {
+            logger.error('Order status update failed', err);
             setOrders(prev => prev.map(o => o.id === id ? { ...o, status: previousStatus } : o));
-            notify.error('Failed to update status');
+            notify.error(err.message || 'Failed to update status');
             return;
         }
 
