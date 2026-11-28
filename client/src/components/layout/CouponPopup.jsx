@@ -1,15 +1,20 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useDialog } from '../../hooks/useDialog';
+import { useLocation } from 'react-router-dom';
 import { logger } from '../../utils/logger';
+import { isAdminHost } from '../../utils/adminHost';
 
 export default function CouponPopup() {
   const [show, setShow] = useState(false);
   const dialogRef = useRef(null);
   const closeRef = useRef(null);
+  const { pathname } = useLocation();
+  const onAdmin = isAdminHost() || pathname.startsWith('/admin');
 
   useDialog({ open: show, onClose: () => setShow(false), dialogRef, initialFocusRef: closeRef });
 
   useEffect(() => {
+    if (onAdmin) return;
     let welcomeSeen = true;
     try {
       welcomeSeen = Boolean(localStorage.getItem('frioo_welcome_seen'));
@@ -27,9 +32,9 @@ export default function CouponPopup() {
     }
 
     return () => clearTimeout(timer);
-  }, []);
+  }, [onAdmin]);
 
-  if (!show) return null;
+  if (!show || onAdmin) return null;
 
   return (
     <div className="fr-welcome-scrim fr-dialog-scrim" onClick={() => setShow(false)}>
