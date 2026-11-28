@@ -1,5 +1,7 @@
 import * as Sentry from '@sentry/react';
 
+const LIVE_HOSTS = ['frioo.in', 'www.frioo.in', 'admin.frioo.in'];
+
 export function initSentry() {
     if (!import.meta.env.VITE_SENTRY_DSN) {
         if (import.meta.env.DEV) console.warn('Sentry DSN not configured, client error tracking disabled');
@@ -8,6 +10,8 @@ export function initSentry() {
 
     Sentry.init({
         dsn: import.meta.env.VITE_SENTRY_DSN,
+
+        enabled: import.meta.env.DEV || LIVE_HOSTS.includes(window.location.hostname),
 
         environment: import.meta.env.MODE || 'development',
 
