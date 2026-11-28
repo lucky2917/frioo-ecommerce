@@ -8,6 +8,7 @@ const { orderValidators } = require('../utils/validators');
 const { sendError, sendValidationError, sendSuccess } = require('../utils/responses');
 const logger = require('../utils/logger');
 const { resolveOrderContact } = require('../utils/orderContact');
+const { sendOrderEmail } = require('../services/email');
 const {
     fetchStoreSettings,
     getStoreAvailability,
@@ -415,6 +416,8 @@ router.post('/',
                     }
                 }
             }
+
+            await sendOrderEmail('placed', orderRecord);
 
             return sendSuccess(res, { order: orderRecord, message: 'Order placed successfully' }, 201);
         } catch (err) {

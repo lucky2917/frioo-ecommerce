@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import Field from '../components/form/Field';
 import { fetchWithTimeout } from '../lib/http';
+import { API_BASE_URL } from '../config/constants';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/auth-context';
 import { supabase } from '../lib/supabaseClient';
@@ -107,6 +108,18 @@ export default function Onboarding() {
     });
   };
 
+  const requestWelcomeEmail = async () => {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      await fetchWithTimeout(`${API_BASE_URL}/api/account/welcome`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${session?.access_token || ''}` }
+      });
+    } catch (err) {
+      logger.warn('Welcome email request failed', err);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!user || submitting) return;
@@ -137,6 +150,7 @@ export default function Onboarding() {
       if (error) throw error;
 
       await fetchProfile(user.id);
+      requestWelcomeEmail();
       navigate(nextPath);
     } catch (error) {
       logger.error('Profile creation error:', error);

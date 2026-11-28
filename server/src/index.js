@@ -31,6 +31,7 @@ const uploadRoutes = require('./routes/upload');
 const healthRouter = require('./routes/health');
 const settingsRouter = require('./routes/settings');
 const notificationsRouter = require('./routes/notifications');
+const accountRouter = require('./routes/account');
 
 app.use(requestContext);
 
@@ -302,6 +303,7 @@ app.use('/api/credits', myCreditsRouter);
 app.use('/api/admin/credits', adminApiLimiter, creditsRouter);
 app.use('/api/admin', adminApiLimiter, adminRouter);
 app.use('/api/upload', authLimiter, uploadRoutes);
+app.use('/api/account', authLimiter, accountRouter);
 
 setupSentryErrorHandler(app);
 
