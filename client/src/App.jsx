@@ -87,7 +87,7 @@ const AppInner = () => {
                 <AdminLayout />
               </AdminRoute>
             }>
-              <Route index element={<Navigate to="dashboard" replace />} />
+              <Route index element={<Navigate to="orders" replace />} />
               <Route path="dashboard" element={<AdminDashboard />} />
               <Route path="orders" element={<AdminOrders />} />
               <Route path="products" element={<AdminProducts />} />

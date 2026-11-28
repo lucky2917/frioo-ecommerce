@@ -49,6 +49,16 @@ const CSS = `
 .adm-metric--info .adm-metric-value { color: var(--fr-info); }
 .adm-metric--success .adm-metric-value { color: var(--fr-success); }
 
+@media (max-width: 640px) {
+  .adm-page { padding-bottom: var(--fr-s5); }
+  .adm-page-head { margin-bottom: var(--fr-s4); gap: var(--fr-s3); }
+  .adm-page-title { font-size: 1.5rem; }
+  .adm-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--fr-s2); margin-bottom: var(--fr-s4); }
+  .adm-metric { padding: 10px 12px; border-radius: var(--fr-r-control); }
+  .adm-metric-top { margin-bottom: 2px; }
+  .adm-metric-value { font-size: 1.125rem; }
+}
+
 .adm-toolbar { display: flex; gap: var(--fr-s3); flex-wrap: wrap; align-items: center; margin-bottom: var(--fr-s4); }
 
 .adm-card {

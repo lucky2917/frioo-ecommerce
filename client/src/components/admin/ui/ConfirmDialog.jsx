@@ -5,6 +5,7 @@ export default function ConfirmDialog({
   title = 'Are you sure?',
   message,
   confirmLabel = 'Confirm',
+  cancelLabel = 'Cancel',
   tone = 'danger',
   loading = false,
   onConfirm,
@@ -18,7 +19,7 @@ export default function ConfirmDialog({
       size="sm"
       footer={
         <>
-          <button className="adm-btn adm-btn-ghost" onClick={onCancel} disabled={loading}>Cancel</button>
+          <button className="adm-btn adm-btn-ghost" onClick={onCancel} disabled={loading}>{cancelLabel}</button>
           <button
             className={`adm-btn ${tone === 'danger' ? 'adm-btn-danger' : 'adm-btn-primary'}`}
             onClick={onConfirm}

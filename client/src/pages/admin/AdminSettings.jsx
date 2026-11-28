@@ -8,6 +8,7 @@ import { AdminPage, AdminErrorState } from '../../components/admin/ui';
 import { formatHour } from '../../utils/storeHours';
 import { useAdminPush } from '../../hooks/useAdminPush';
 import { relativeTime } from '../../utils/relativeTime';
+import { STORE_SETTINGS_CHANGED_EVENT, announceStoreSettings } from '../../lib/storeSettingsApi';
 
 const SECTIONS = PRODUCT_CATEGORIES.filter((category) => category.dbValue !== null);
 
@@ -69,6 +70,12 @@ export default function AdminSettings() {
         void loadSettings();
     }, [loadSettings]);
 
+    useEffect(() => {
+        const applyChange = (event) => setSettings(event.detail);
+        window.addEventListener(STORE_SETTINGS_CHANGED_EVENT, applyChange);
+        return () => window.removeEventListener(STORE_SETTINGS_CHANGED_EVENT, applyChange);
+    }, []);
+
     const persist = async (updates, successMessage) => {
         if (saving) return;
         setSaving(true);
@@ -81,6 +88,7 @@ export default function AdminSettings() {
             if (!res.ok || !json.success) throw new Error(json.error?.message || 'Update failed');
 
             if (mountedRef.current) setSettings(json.data.settings);
+            announceStoreSettings(json.data.settings);
             notify.success(successMessage);
         } catch (err) {
             notify.error(err.message || 'Could not save settings');
