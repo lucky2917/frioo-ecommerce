@@ -8,6 +8,19 @@ import { supabase } from '../lib/supabaseClient';
 import { logger } from '../utils/logger';
 import { validatePhoneNumber, validateAddress, validateName, formatPhoneNumber, safeInternalPath } from '../utils/validation';
 
+const requestWelcomeEmail = async () => {
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.access_token) return;
+    await fetchWithTimeout(`${API_BASE_URL}/api/account/welcome`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${session.access_token}` }
+    });
+  } catch (err) {
+    logger.warn('Welcome email request failed', err);
+  }
+};
+
 export default function Onboarding() {
   const { user, profile, fetchProfile, loading } = useAuth();
   const navigate = useNavigate();
@@ -48,6 +61,13 @@ export default function Onboarding() {
       }));
     }
   }
+
+  const welcomeRequestedRef = useRef(false);
+  useEffect(() => {
+    if (!user || welcomeRequestedRef.current) return;
+    welcomeRequestedRef.current = true;
+    requestWelcomeEmail();
+  }, [user]);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -108,18 +128,6 @@ export default function Onboarding() {
     });
   };
 
-  const requestWelcomeEmail = async () => {
-    try {
-      const { data: { session } } = await supabase.auth.getSession();
-      await fetchWithTimeout(`${API_BASE_URL}/api/account/welcome`, {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${session?.access_token || ''}` }
-      });
-    } catch (err) {
-      logger.warn('Welcome email request failed', err);
-    }
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!user || submitting) return;
@@ -150,7 +158,6 @@ export default function Onboarding() {
       if (error) throw error;
 
       await fetchProfile(user.id);
-      requestWelcomeEmail();
       navigate(nextPath);
     } catch (error) {
       logger.error('Profile creation error:', error);

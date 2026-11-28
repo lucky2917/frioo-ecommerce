@@ -4,6 +4,7 @@ const logger = require('../utils/logger');
 const { welcomeEmail, orderEmail } = require('../emails/templates');
 
 const SEND_TIMEOUT_MS = 6000;
+const WELCOME_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 const ORDER_STATUS_EMAILS = {
     ready: 'ready',
@@ -87,14 +88,15 @@ const sendOrderStatusEmail = (status, order) => {
     return sendOrderEmail(kind, order);
 };
 
+const isNewAccount = (user) => Date.now() - new Date(user.created_at).getTime() < WELCOME_WINDOW_MS;
+
 const sendWelcomeEmail = async (user) => {
     if (user.app_metadata?.welcome_email_sent_at) return { sent: false, reason: 'already-sent' };
+    if (!isNewAccount(user)) return { sent: false, reason: 'existing-account' };
 
     const recipient = await loadRecipient(user.id);
-    if (!recipient?.phone_number) return { sent: false, reason: 'onboarding-incomplete' };
-
-    const to = recipient.email || user.email;
-    const result = await sendEmail({ to, ...welcomeEmail({ name: recipient.full_name || user.user_metadata?.full_name }) });
+    const to = recipient?.email || user.email;
+    const result = await sendEmail({ to, ...welcomeEmail({ name: recipient?.full_name || user.user_metadata?.full_name }) });
     if (!result.sent) return result;
 
     const { error } = await supabaseAdmin.auth.admin.updateUserById(user.id, {
