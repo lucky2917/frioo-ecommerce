@@ -21,7 +21,7 @@ export default function UpdatePrompt() {
       }, UPDATE_CHECK_INTERVAL_MS);
     },
     onRegisterError(error) {
-      logger.error('Service worker registration failed:', error);
+      logger.warn('Service worker registration failed:', error);
     }
   });
 
