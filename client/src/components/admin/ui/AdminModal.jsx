@@ -1,4 +1,5 @@
 import { useId, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useDialog } from '../../../hooks/useDialog';
 import './styles';
 
@@ -11,7 +12,7 @@ export default function AdminModal({ open, onClose, title, size = 'md', children
 
   if (!open) return null;
 
-  return (
+  return createPortal(
     <div className="adm-overlay fr-dialog-scrim" onClick={onClose}>
       <div
         className={`adm-dialog adm-dialog--${size} fr-dialog-panel`}
@@ -30,6 +31,7 @@ export default function AdminModal({ open, onClose, title, size = 'md', children
         <div className="adm-dialog-body">{children}</div>
         {footer && <div className="adm-dialog-foot">{footer}</div>}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
