@@ -7,6 +7,7 @@ import { useAuth } from '../context/auth-context';
 import { supabase } from '../lib/supabaseClient';
 import { logger } from '../utils/logger';
 import { validatePhoneNumber, validateAddress, validateName, formatPhoneNumber, safeInternalPath } from '../utils/validation';
+import { LocationError, describeLocationError, getPreciseLocation } from '../utils/location';
 
 const requestWelcomeEmail = async () => {
   try {
@@ -91,41 +92,35 @@ export default function Onboarding() {
     );
   }
 
-  const getLocation = () => {
-    if (!navigator.geolocation) {
-      setErrors(prev => ({ ...prev, address: 'This browser cannot detect your location. Please type the address instead.' }));
-      return;
-    }
-
+  const getLocation = async () => {
     setLoadingLocation(true);
-    navigator.geolocation.getCurrentPosition(async (position) => {
-      const { latitude, longitude } = position.coords;
+    try {
+      const { lat, lng } = await getPreciseLocation();
+      const res = await fetchWithTimeout(
+        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`,
+        { timeoutMs: 10000 }
+      );
+      const data = await res.json();
+      if (!mountedRef.current) return;
 
-      try {
-        const res = await fetchWithTimeout(
-          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`,
-          { timeoutMs: 10000 }
-        );
-        const data = await res.json();
-        if (!mountedRef.current) return;
-
-        if (!data?.display_name) {
-          setErrors(prev => ({ ...prev, address: 'We could not find your address automatically. Please type it instead.' }));
-        } else {
-          setFormData(prev => ({ ...prev, address: data.display_name }));
-          setErrors(prev => ({ ...prev, address: undefined }));
-        }
-      } catch (error) {
+      if (!data?.display_name) {
+        setErrors(prev => ({ ...prev, address: 'We could not find your address automatically. Please type it instead.' }));
+      } else {
+        setFormData(prev => ({ ...prev, address: data.display_name }));
+        setErrors(prev => ({ ...prev, address: undefined }));
+      }
+    } catch (error) {
+      if (!mountedRef.current) return;
+      if (error instanceof LocationError) {
+        logger.warn('Onboarding location was not precise enough', error);
+        setErrors(prev => ({ ...prev, address: `${describeLocationError(error)} You can also type the address.` }));
+      } else {
         logger.error('Error fetching address', error);
-        if (!mountedRef.current) return;
         setErrors(prev => ({ ...prev, address: 'We could not find your address automatically. Please type it instead.' }));
       }
+    } finally {
       if (mountedRef.current) setLoadingLocation(false);
-    }, () => {
-      if (!mountedRef.current) return;
-      setErrors(prev => ({ ...prev, address: 'Location access is off. Turn it on in your browser settings, or type the address.' }));
-      setLoadingLocation(false);
-    });
+    }
   };
 
   const handleSubmit = async (e) => {

@@ -25,6 +25,7 @@ import { useCartNutrition } from '../hooks/useCartNutrition';
 import { toOrderNutritionSnapshot } from '../utils/nutritionMath';
 import { fetchCreditPreview } from '../hooks/useMyCredits';
 import { useCartSync } from '../hooks/useCartSync';
+import { describeLocationError, getPreciseLocation } from '../utils/location';
 
 const calculateDistance = (lat1, lon1, lat2, lon2) => {
   const R = 6371;
@@ -365,47 +366,39 @@ export default function Cart() {
 
     if (orderType === 'delivery' || orderType === 'takeaway') {
       setIsChecking(true);
-      if (!navigator.geolocation) {
-        setCheckoutError('This browser cannot share your location, and we save it with every order. Try another browser, or call or WhatsApp the store.');
-        setIsChecking(false);
+      let fix;
+      try {
+        fix = await getPreciseLocation();
+      } catch (error) {
+        logger.warn('Checkout location was not precise enough', error);
+        setCheckoutError(describeLocationError(error));
         return;
+      } finally {
+        setIsChecking(false);
       }
 
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const userLat = position.coords.latitude;
-          const userLon = position.coords.longitude;
-          const dist = calculateDistance(userLat, userLon, SHOP_LOCATION.lat, SHOP_LOCATION.lng);
-          setIsChecking(false);
-
-          if (orderType === 'delivery') {
-            if (dist > MAX_DELIVERY_RANGE_KM) {
-              setCheckoutError(`You are ${dist.toFixed(1)}km away and we deliver within ${MAX_DELIVERY_RANGE_KM}km. Choose pickup instead.`);
-              return;
-            }
-            placeOrderInDB(userLat, userLon);
-          } else {
-            if (dist > MAX_TAKEAWAY_RANGE_KM) {
-              setWarningModal({ show: true, distance: dist, lat: userLat, lng: userLon });
-            } else {
-              placeOrderInDB(userLat, userLon);
-            }
-          }
-        },
-        (error) => {
-          logger.error('Location Error:', error);
-          setCheckoutError('We need your location with every order. Allow location access for this site and try again.');
-          setIsChecking(false);
+      const dist = calculateDistance(fix.lat, fix.lng, SHOP_LOCATION.lat, SHOP_LOCATION.lng);
+      if (orderType === 'delivery') {
+        if (dist > MAX_DELIVERY_RANGE_KM) {
+          setCheckoutError(`You are ${dist.toFixed(1)}km away and we deliver within ${MAX_DELIVERY_RANGE_KM}km. Choose pickup instead.`);
+          return;
         }
-      );
+        placeOrderInDB(fix.lat, fix.lng);
+        return;
+      }
+      if (dist > MAX_TAKEAWAY_RANGE_KM) {
+        setWarningModal({ show: true, distance: dist, lat: fix.lat, lng: fix.lng });
+        return;
+      }
+      placeOrderInDB(fix.lat, fix.lng);
     }
   };
 
   const submitting = isChecking || isPlacingOrder;
-  const placeOrderLabel = isChecking ? 'Confirming your location…' : isPlacingOrder ? 'Placing order…' : !user && accepting ? 'Sign in to place order' : `Place order · ₹${finalTotal.toFixed(0)}`;
+  const placeOrderLabel = isChecking ? 'Finding your exact location…' : isPlacingOrder ? 'Placing order…' : !user && accepting ? 'Sign in to place order' : `Place order · ₹${finalTotal.toFixed(0)}`;
   const placeOrderDisabled = isBelowMin || isChecking || isPlacingOrder || !accepting
     || blockedItems.length > 0 || cartSync.hasPriceChanges || cartSync.hasBlocking;
-  const placeOrderStatus = isChecking ? 'Confirming your location' : isPlacingOrder ? 'Placing your order' : '';
+  const placeOrderStatus = isChecking ? 'Finding your exact location' : isPlacingOrder ? 'Placing your order' : '';
 
   return (
     <div className="cart-page">
